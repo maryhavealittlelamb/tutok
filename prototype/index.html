@@ -1,0 +1,549 @@
+<title>Tutok</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: one narrow centered column. Clock, subject picker and controls first; goal and today's numbers under it; subject breakdown and session log last. */
+:root {
+  --bg: #f3f5f4;
+  --surface: #ffffff;
+  --fg: #14201d;
+  --muted: #5d6b67;
+  --line: #d9e0dd;
+  --accent: #0d6b5c;
+  --accent-fg: #ffffff;
+  --live: #c2410c;
+  --live-fg: #ffffff;
+  --c0: #0d7a6a; --c1: #b45309; --c2: #2563eb; --c3: #be185d; --c4: #6d28d9; --c5: #4d7c0f; --c6: #dc2626; --c7: #475569;
+  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1715; --surface: #17211e; --fg: #e8efec; --muted: #94a39e;
+    --line: #27342f; --accent: #3fc3a8; --accent-fg: #06201a;
+    --live: #fb923c; --live-fg: #2a1204;
+    --c0: #3fc3a8; --c1: #f0b04a; --c2: #6ea0ff; --c3: #f472b6; --c4: #a78bfa; --c5: #a3d65c; --c6: #f87171; --c7: #94a3b8;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1715; --surface: #17211e; --fg: #e8efec; --muted: #94a39e;
+  --line: #27342f; --accent: #3fc3a8; --accent-fg: #06201a;
+  --live: #fb923c; --live-fg: #2a1204;
+  --c0: #3fc3a8; --c1: #f0b04a; --c2: #6ea0ff; --c3: #f472b6; --c4: #a78bfa; --c5: #a3d65c; --c6: #f87171; --c7: #94a3b8;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.5;
+  padding-block: 28px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px; }
+header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.brand { font-family: var(--font-display); font-weight: 700; font-size: 1.5rem; letter-spacing: -0.02em; margin: 0; }
+.brand small { font-family: var(--font-body); font-weight: 500; font-size: 0.8rem; color: var(--muted); letter-spacing: 0; margin-left: 8px; }
+.status { display: inline-flex; align-items: center; gap: 8px; font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--line); flex: none; }
+.running .status .dot { background: var(--live); animation: pulse 1.4s ease-in-out infinite; }
+.paused .status .dot { background: var(--muted); }
+@keyframes pulse { 50% { opacity: 0.35; } }
+
+.clock { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 20px; padding-block: 8px; }
+.time {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(3.4rem, 17vw, 6rem);
+  letter-spacing: -0.03em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  margin: 0;
+}
+.running .time { color: var(--live); }
+.paused .time { color: var(--muted); }
+.hint { color: var(--muted); margin: 0; min-height: 1.5em; }
+.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+button { font: inherit; cursor: pointer; }
+button:focus-visible, input:focus-visible, .sw:focus-within { outline: 3px solid var(--accent); outline-offset: 3px; }
+.go, .ghost { min-width: 9.5rem; padding: 14px 28px; border-radius: 999px; font-weight: 600; font-size: 1.05rem; }
+.go { border: 0; background: var(--accent); color: var(--accent-fg); }
+.running .go { background: var(--live); color: var(--live-fg); }
+.ghost { background: transparent; color: var(--fg); border: 1.5px solid var(--line); }
+.go:active, .ghost:active { transform: translateY(1px); }
+
+.subjects { width: 100%; display: flex; flex-direction: column; gap: 12px; align-items: center; }
+.subj-head { display: flex; align-items: center; justify-content: center; gap: 14px; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; }
+.link { border: 0; background: none; color: var(--muted); font-size: 0.85rem; padding: 4px 0; text-decoration: underline; text-transform: none; letter-spacing: 0; font-weight: 400; }
+.chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.chip { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--fg); font-size: 0.9rem; font-weight: 500; max-width: 100%; }
+.chip span.name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.chip[aria-checked="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.chip:disabled { cursor: default; }
+.chip:disabled:not([aria-checked="true"]) { opacity: 0.45; }
+.chip.add { border-style: dashed; background: transparent; color: var(--muted); }
+.chip-wrap { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; }
+.chip-btn { border: 1.5px solid var(--line); background: var(--surface); color: var(--live); width: 34px; height: 34px; border-radius: 50%; font-weight: 600; line-height: 1; flex: none; display: inline-grid; place-items: center; padding: 0; }
+.chip-col i { display: block; width: 16px; height: 16px; border-radius: 50%; }
+.sdot { width: 10px; height: 10px; border-radius: 50%; flex: none; background: var(--muted); }
+.add-form { display: flex; flex-direction: column; gap: 12px; align-items: center; width: 100%; max-width: 380px; }
+.add-row { display: flex; gap: 8px; width: 100%; }
+.add-row input { flex: 1; min-width: 0; padding: 9px 12px; font: inherit; background: var(--surface); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; }
+.add-row button { border: 0; padding: 9px 16px; border-radius: 8px; background: var(--accent); color: var(--accent-fg); font-weight: 600; }
+.color-panel { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--muted); }
+.swatches { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.sw { width: 28px; height: 28px; border-radius: 50%; border: 0; padding: 0; position: relative; display: block; }
+.sw[aria-pressed="true"], .sw.on { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--fg); }
+.sw.custom { cursor: pointer; background: conic-gradient(#ef4444, #eab308, #22c55e, #06b6d4, #6366f1, #d946ef, #ef4444); }
+.sw.custom input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }
+
+.goal { display: flex; flex-direction: column; gap: 8px; }
+.goal-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.goal-top h2, .log h2, .by h2 { font-family: var(--font-display); font-size: 1.05rem; margin: 0; }
+.goal-top .nums { color: var(--muted); font-variant-numeric: tabular-nums; }
+.bar { height: 10px; background: var(--line); border-radius: 999px; overflow: hidden; }
+.fill { height: 100%; width: 0; background: var(--accent); border-radius: 999px; transition: width 0.4s ease; }
+.goal-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; color: var(--muted); font-size: 0.85rem; min-height: 28px; }
+.goal-edit { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.goal-edit label { color: var(--muted); font-size: 0.85rem; }
+.goal-edit input { width: 5.5rem; padding: 8px 10px; font: inherit; background: var(--surface); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; }
+.goal-edit button { border: 0; padding: 8px 16px; border-radius: 8px; background: var(--accent); color: var(--accent-fg); font-weight: 600; }
+
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding-block: 16px; margin: 0; }
+.stat { min-width: 0; }
+.stat dt { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; }
+.stat dd { margin: 2px 0 0; font-family: var(--font-display); font-weight: 700; font-size: 1.4rem; font-variant-numeric: tabular-nums; }
+
+.by { display: flex; flex-direction: column; gap: 12px; }
+.by-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; margin-bottom: 10px; }
+.by-name { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.by-name span.t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.by-len { font-weight: 600; font-variant-numeric: tabular-nums; }
+.by-bar { grid-column: 1 / -1; height: 6px; background: var(--line); border-radius: 999px; overflow: hidden; }
+.by-bar i { display: block; height: 100%; border-radius: 999px; }
+
+.log h2 { margin-bottom: 10px; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.log .link.armed { color: var(--live); font-weight: 600; }
+ul { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 12px 14px; font-variant-numeric: tabular-nums; }
+li + li { border-top: 1px solid var(--line); }
+li .who { display: flex; align-items: center; gap: 8px; min-width: 0; font-weight: 500; }
+li .who span.t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+li .range { color: var(--muted); font-size: 0.85rem; grid-column: 1; padding-left: 18px; }
+li .len { font-weight: 600; white-space: nowrap; grid-row: 1; grid-column: 2; }
+.empty { padding: 20px 14px; color: var(--muted); background: var(--surface); border: 1px dashed var(--line); border-radius: 10px; }
+
+details { color: var(--muted); font-size: 0.9rem; }
+details summary { cursor: pointer; color: var(--fg); font-weight: 600; }
+details p { margin: 8px 0 0; max-width: 65ch; }
+code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.85em; background: var(--surface); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; }
+@media (prefers-reduced-motion: reduce) { .dot { animation: none !important; } .fill { transition: none; } }
+</style>
+
+<div class="wrap" id="app">
+  <header>
+    <h1 class="brand">Tutok<small>study timer</small></h1>
+    <span class="status"><span class="dot"></span><span id="status">Idle</span></span>
+  </header>
+
+  <section class="clock" aria-label="Timer">
+    <p class="time" id="time" role="timer" aria-live="off">00:00:00</p>
+
+    <div class="subjects">
+      <div class="subj-head"><span id="subj-label">What are you studying?</span><button class="link" type="button" id="subj-edit">Edit</button></div>
+      <div class="chips" id="chips" role="radiogroup" aria-labelledby="subj-label"></div>
+      <div class="color-panel" id="color-panel" hidden></div>
+      <form class="add-form" id="add-form" hidden>
+        <div class="add-row">
+          <input id="add-input" type="text" maxlength="30" placeholder="Subject name, e.g. Database Systems" aria-label="New subject name" autocomplete="off">
+          <button type="submit">Add</button>
+        </div>
+        <div id="add-swatches"></div>
+      </form>
+    </div>
+
+    <div class="actions">
+      <button class="go" id="go" type="button">Start studying</button>
+      <button class="ghost" id="finish" type="button" hidden>Finish</button>
+    </div>
+    <p class="hint" id="hint">Add a subject, or just press start.</p>
+  </section>
+
+  <section class="goal" aria-label="Daily goal">
+    <div class="goal-top">
+      <h2>Daily goal</h2>
+      <span class="nums" id="goal-nums">0m of 4h</span>
+    </div>
+    <div class="bar" id="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Progress toward daily goal"><div class="fill" id="fill"></div></div>
+    <div class="goal-foot">
+      <span id="goal-msg">4h to go.</span>
+      <button class="link" type="button" id="goal-edit-btn">Change goal</button>
+    </div>
+    <form class="goal-edit" id="goal-form" hidden>
+      <label for="goal-input">Hours per day</label>
+      <input id="goal-input" type="number" min="0.5" max="16" step="0.5" inputmode="decimal" value="4">
+      <button type="submit">Save</button>
+    </form>
+  </section>
+
+  <dl class="stats" aria-label="Today">
+    <div class="stat"><dt>Today</dt><dd id="s-total">0m</dd></div>
+    <div class="stat"><dt>Sessions</dt><dd id="s-count">0</dd></div>
+    <div class="stat"><dt>Longest</dt><dd id="s-long">0m</dd></div>
+  </dl>
+
+  <section class="by" aria-label="Time by subject">
+    <h2>By subject today</h2>
+    <div id="by"></div>
+  </section>
+
+  <section class="log" aria-label="Sessions">
+    <h2><span>Today's sessions</span><button class="link" type="button" id="clear">Clear all</button></h2>
+    <div id="list"></div>
+  </section>
+
+  <details>
+    <summary>How the timer works</summary>
+    <p>It never counts ticks. When you press start it saves the time as <code>startedAt</code>. Every screen update computes <code>accumulated + (now - startedAt)</code>, so the clock stays correct when the tab sleeps, the phone locks or you refresh the page. Pause moves the running time into <code>accumulated</code>. Each finished session saves the subject's name and color with it, so deleting or recoloring a subject never changes your history.</p>
+  </details>
+</div>
+
+<script>
+(function () {
+  var KEY = "tutok.v0.1";
+  var HOUR = 3600000;
+  var COLOR_NAMES = ["Teal", "Amber", "Blue", "Pink", "Violet", "Olive", "Red", "Slate"];
+  var memory = null; // fallback if storage is blocked
+  var state = load();
+
+  // state: subjects [{id, name, c}], c is a palette index (0-7) or a custom "#rrggbb" string,
+  //        subjectId (selected, or null),
+  //        sessionSubj (snapshot {name, c} of the running session's subject),
+  //        sessionStart, startedAt, accumulated,
+  //        sessions (finished: {start, end, ms, name, c}), goalMs, v (data version)
+  function fresh() {
+    return { v: 2, subjects: [], subjectId: null, sessionSubj: null, sessionStart: null, startedAt: null, accumulated: 0, sessions: [], goalMs: 4 * HOUR };
+  }
+  function validColor(c) { return typeof c === "number" || (typeof c === "string" && /^#[0-9a-fA-F]{6}$/.test(c)); }
+  function load() {
+    var s = null;
+    try { var raw = localStorage.getItem(KEY); if (raw) s = JSON.parse(raw); } catch (e) {}
+    s = s || memory;
+    if (!s || !Array.isArray(s.sessions)) return fresh();
+    var out = fresh();
+    if (Array.isArray(s.subjects)) {
+      out.subjects = s.subjects; out.subjectId = s.subjectId || null;
+      // Earlier versions seeded three starter subjects. Remove them if untouched; history keeps its own copy of names.
+      if (!s.v && s.subjects.length === 3 && s.subjects.every(function (x, i) { return x.id === "s" + (i + 1); })) {
+        out.subjects = []; out.subjectId = null;
+      }
+    }
+    out.sessions = s.sessions.map(function (x) {
+      return { start: x.start, end: x.end, ms: typeof x.ms === "number" ? x.ms : x.end - x.start, name: x.name || "General", c: validColor(x.c) ? x.c : null };
+    });
+    out.startedAt = s.startedAt || null;
+    out.sessionStart = s.sessionStart || s.startedAt || null;
+    out.accumulated = s.accumulated || 0;
+    out.sessionSubj = s.sessionSubj || (out.sessionStart ? { name: "General", c: null } : null);
+    out.goalMs = s.goalMs > 0 ? s.goalMs : 4 * HOUR;
+    return out;
+  }
+  function save() {
+    memory = state;
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  var $ = function (id) { return document.getElementById(id); };
+  var app = $("app"), timeEl = $("time"), goEl = $("go"), finishEl = $("finish"), hintEl = $("hint");
+  var armed = false, armTimer = null, editMode = false, colorFor = null, subjSig = "", newColor = 0;
+
+  function pad(n) { return String(n).padStart(2, "0"); }
+  function clock(ms) {
+    var s = Math.floor(ms / 1000);
+    return pad(Math.floor(s / 3600)) + ":" + pad(Math.floor(s / 60) % 60) + ":" + pad(s % 60);
+  }
+  function short(ms) {
+    var m = Math.round(ms / 60000), h = Math.floor(m / 60);
+    return h ? (m % 60 ? h + "h " + pad(m % 60) + "m" : h + "h") : m + "m";
+  }
+  function hm(t) { return new Date(t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); }
+  function dayStart() { var d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); }
+  function colorVar(c) {
+    if (typeof c === "number") return "var(--c" + (c % 8) + ")";
+    if (typeof c === "string") return c;
+    return "var(--muted)";
+  }
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function dotEl(c) { var d = el("span", "sdot"); d.style.background = colorVar(c); return d; }
+  function firstUnusedColor() {
+    var used = state.subjects.map(function (s) { return s.c; });
+    for (var i = 0; i < 8; i++) if (used.indexOf(i) === -1) return i;
+    return state.subjects.length % 8;
+  }
+
+  // A row of preset color swatches plus a custom color picker. Selection updates in place.
+  function swatches(current, onPick) {
+    var box = el("div", "swatches"), btns = [];
+    box.setAttribute("role", "group"); box.setAttribute("aria-label", "Subject color");
+    COLOR_NAMES.forEach(function (name, i) {
+      var b = el("button", "sw");
+      b.type = "button"; b.style.background = "var(--c" + i + ")"; b.setAttribute("aria-label", name);
+      b.addEventListener("click", function () { current = i; sync(); onPick(i); });
+      btns.push(b); box.appendChild(b);
+    });
+    var lab = el("label", "sw custom"), inp = document.createElement("input");
+    lab.title = "Custom color"; inp.type = "color"; inp.setAttribute("aria-label", "Custom color");
+    inp.value = typeof current === "string" ? current : "#888888";
+    inp.addEventListener("change", function () { current = inp.value; sync(); onPick(inp.value); });
+    lab.appendChild(inp); box.appendChild(lab);
+    function sync() {
+      btns.forEach(function (b, i) { b.setAttribute("aria-pressed", String(current === i)); });
+      var custom = typeof current === "string";
+      lab.classList.toggle("on", custom);
+      lab.style.background = custom ? current : "";
+    }
+    sync();
+    return box;
+  }
+
+  function isRunning() { return !!state.startedAt; }
+  function isActive() { return !!state.sessionStart; }
+  function sessionMs(now) { return state.accumulated + (state.startedAt ? now - state.startedAt : 0); }
+  function selected() {
+    for (var i = 0; i < state.subjects.length; i++) if (state.subjects[i].id === state.subjectId) return state.subjects[i];
+    return null;
+  }
+
+  function start() {
+    var now = Date.now();
+    state.startedAt = now;
+    if (!state.sessionStart) {
+      var s = selected();
+      state.sessionStart = now; state.accumulated = 0;
+      state.sessionSubj = s ? { name: s.name, c: s.c } : { name: "General", c: null };
+    }
+    save(); render();
+  }
+  function pause() {
+    state.accumulated += Date.now() - state.startedAt;
+    state.startedAt = null;
+    save(); render();
+  }
+  function finish() {
+    var now = Date.now(), ms = sessionMs(now), sj = state.sessionSubj || { name: "General", c: null };
+    if (ms >= 1000) state.sessions.push({ start: state.sessionStart, end: now, ms: ms, name: sj.name, c: sj.c });
+    state.sessionStart = null; state.startedAt = null; state.accumulated = 0; state.sessionSubj = null;
+    save(); render();
+  }
+
+  goEl.addEventListener("click", function () { isRunning() ? pause() : start(); });
+  finishEl.addEventListener("click", finish);
+
+  // Subjects
+  function openAddForm() {
+    newColor = firstUnusedColor();
+    var box = $("add-swatches");
+    box.innerHTML = "";
+    box.appendChild(swatches(newColor, function (c) { newColor = c; }));
+    $("add-form").hidden = false;
+  }
+  $("subj-edit").addEventListener("click", function () {
+    editMode = !editMode; colorFor = null; render();
+  });
+  $("add-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var name = $("add-input").value.trim();
+    if (!name) { $("add-input").focus(); return; }
+    var dup = state.subjects.some(function (s) { return s.name.toLowerCase() === name.toLowerCase(); });
+    if (!dup) {
+      var sub = { id: "s" + Date.now().toString(36), name: name, c: newColor };
+      state.subjects.push(sub); state.subjectId = sub.id; save();
+    }
+    $("add-input").value = ""; $("add-form").hidden = true; render();
+  });
+  function removeSubject(id) {
+    state.subjects = state.subjects.filter(function (s) { return s.id !== id; });
+    if (state.subjectId === id) state.subjectId = state.subjects.length ? state.subjects[0].id : null;
+    if (colorFor === id) colorFor = null;
+    if (!state.subjects.length) { editMode = false; save(); render(); openAddForm(); return; }
+    save(); render();
+  }
+  function renderChips() {
+    var active = isActive();
+    var sig = JSON.stringify([state.subjects, state.subjectId, active, editMode, colorFor]);
+    if (sig === subjSig) return;
+    subjSig = sig;
+    var box = $("chips");
+    box.innerHTML = "";
+    state.subjects.forEach(function (s) {
+      var wrap = el("span", "chip-wrap");
+      var b = el("button", "chip");
+      b.type = "button"; b.setAttribute("role", "radio");
+      b.setAttribute("aria-checked", String(s.id === state.subjectId));
+      b.disabled = active;
+      b.appendChild(dotEl(s.c)); b.appendChild(el("span", "name", s.name));
+      b.addEventListener("click", function () { state.subjectId = s.id; save(); render(); });
+      wrap.appendChild(b);
+      if (editMode && !active) {
+        var col = el("button", "chip-btn chip-col");
+        col.type = "button"; col.setAttribute("aria-label", "Change color of " + s.name);
+        col.setAttribute("aria-expanded", String(colorFor === s.id));
+        var sw = document.createElement("i"); sw.style.background = colorVar(s.c); col.appendChild(sw);
+        col.addEventListener("click", function () { colorFor = colorFor === s.id ? null : s.id; render(); });
+        wrap.appendChild(col);
+        var d = el("button", "chip-btn", "×");
+        d.type = "button"; d.setAttribute("aria-label", "Remove " + s.name);
+        d.addEventListener("click", function () { removeSubject(s.id); });
+        wrap.appendChild(d);
+      }
+      box.appendChild(wrap);
+    });
+    if (!active) {
+      var add = el("button", "chip add", "+ Add subject");
+      add.type = "button";
+      add.addEventListener("click", function () {
+        if ($("add-form").hidden) { openAddForm(); $("add-input").focus(); } else { $("add-form").hidden = true; }
+      });
+      box.appendChild(add);
+    }
+    var panel = $("color-panel"), target = null;
+    state.subjects.forEach(function (s) { if (s.id === colorFor) target = s; });
+    panel.innerHTML = "";
+    if (editMode && !active && target) {
+      panel.hidden = false;
+      panel.appendChild(el("span", null, "Color for " + target.name));
+      panel.appendChild(swatches(target.c, function (c) { target.c = c; save(); render(); }));
+    } else {
+      panel.hidden = true;
+    }
+    $("subj-edit").hidden = active || !state.subjects.length;
+    $("subj-edit").textContent = editMode ? "Done" : "Edit";
+    $("subj-label").textContent = active ? "Studying" : "What are you studying?";
+    if (active) $("add-form").hidden = true;
+  }
+
+  // Goal
+  $("goal-edit-btn").addEventListener("click", function () {
+    var form = $("goal-form");
+    form.hidden = !form.hidden;
+    if (!form.hidden) { $("goal-input").value = state.goalMs / HOUR; $("goal-input").focus(); }
+  });
+  $("goal-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var h = parseFloat($("goal-input").value);
+    if (!(h >= 0.5 && h <= 16)) { $("goal-input").focus(); return; }
+    state.goalMs = Math.round(h * 2) / 2 * HOUR;
+    save(); $("goal-form").hidden = true; render();
+  });
+
+  // Log
+  $("clear").addEventListener("click", function () {
+    var btn = $("clear");
+    if (!armed) {
+      armed = true; btn.textContent = "Tap again to clear"; btn.className = "link armed";
+      armTimer = setTimeout(disarm, 3000);
+    } else {
+      state.sessions = []; save(); disarm(); render();
+    }
+  });
+  function disarm() {
+    armed = false; clearTimeout(armTimer);
+    var btn = $("clear"); btn.textContent = "Clear all"; btn.className = "link";
+  }
+
+  function render() {
+    var now = Date.now(), running = isRunning(), active = isActive();
+    var cur = active ? sessionMs(now) : 0;
+    app.classList.toggle("running", running);
+    app.classList.toggle("paused", active && !running);
+    timeEl.textContent = clock(cur);
+    goEl.textContent = running ? "Pause" : (active ? "Resume" : "Start studying");
+    finishEl.hidden = !active;
+    $("status").textContent = running ? "Studying" : (active ? "Paused" : "Idle");
+    var sj = state.sessionSubj, picked = selected();
+    hintEl.textContent = running
+      ? (sj ? sj.name + " since " : "Since ") + hm(state.sessionStart) + ". Safe to switch tabs."
+      : (active ? "Paused. Resume to keep going, or finish to save this session."
+        : (picked ? "Ready for " + picked.name + "." : (state.subjects.length ? "Pick a subject, or just start." : "Add a subject, or just press start.")));
+    document.title = running ? clock(cur) + " · Tutok" : (active ? "Paused " + clock(cur) + " · Tutok" : "Tutok");
+    renderChips();
+
+    var ds = dayStart();
+    var today = state.sessions.filter(function (s) { return s.start >= ds; });
+    var total = 0, longest = 0, per = {}, order = [];
+    function addTo(name, c, ms) {
+      if (!per[name]) { per[name] = { name: name, c: c, ms: 0 }; order.push(name); }
+      per[name].ms += ms;
+    }
+    today.forEach(function (s) { total += s.ms; if (s.ms > longest) longest = s.ms; addTo(s.name, s.c, s.ms); });
+    if (active) { total += cur; if (cur > longest) longest = cur; addTo(sj ? sj.name : "General", sj ? sj.c : null, cur); }
+    $("s-total").textContent = short(total);
+    $("s-count").textContent = today.length + (active ? 1 : 0);
+    $("s-long").textContent = short(longest);
+
+    var pct = Math.min(100, Math.round(total / state.goalMs * 100));
+    $("fill").style.width = pct + "%";
+    $("bar").setAttribute("aria-valuenow", pct);
+    $("goal-nums").textContent = short(total) + " of " + short(state.goalMs);
+    $("goal-msg").textContent = total >= state.goalMs
+      ? "Goal reached. Anything more is a bonus."
+      : short(state.goalMs - total) + " to go (" + pct + "%).";
+
+    var by = $("by");
+    by.innerHTML = "";
+    if (!order.length) {
+      by.appendChild(el("div", "empty", "Nothing tracked yet today. Your time per subject will show up here."));
+    } else {
+      var rows = order.map(function (n) { return per[n]; }).sort(function (a, b) { return b.ms - a.ms; });
+      var max = rows[0].ms || 1;
+      rows.forEach(function (r) {
+        var row = el("div", "by-row");
+        var nm = el("span", "by-name"); nm.appendChild(dotEl(r.c)); nm.appendChild(el("span", "t", r.name));
+        row.appendChild(nm); row.appendChild(el("span", "by-len", short(r.ms)));
+        var bar = el("div", "by-bar"), i = document.createElement("i");
+        i.style.width = Math.max(2, Math.round(r.ms / max * 100)) + "%"; i.style.background = colorVar(r.c);
+        bar.appendChild(i); row.appendChild(bar);
+        by.appendChild(row);
+      });
+    }
+
+    var list = $("list");
+    list.innerHTML = "";
+    if (!today.length) {
+      list.appendChild(el("div", "empty", "No finished sessions yet today. Each time you press Finish, it shows up here."));
+    } else {
+      var ul = document.createElement("ul");
+      today.slice().reverse().forEach(function (s) {
+        var li = document.createElement("li");
+        var who = el("span", "who"); who.appendChild(dotEl(s.c)); who.appendChild(el("span", "t", s.name));
+        li.appendChild(who);
+        li.appendChild(el("span", "len", short(s.ms)));
+        li.appendChild(el("span", "range", hm(s.start) + " to " + hm(s.end)));
+        ul.appendChild(li);
+      });
+      list.appendChild(ul);
+    }
+  }
+
+  render();
+  if (!state.subjects.length && !isActive()) openAddForm();
+  setInterval(function () {
+    if (isRunning()) {
+      var now = Date.now(), cur = sessionMs(now);
+      timeEl.textContent = clock(cur);
+      document.title = clock(cur) + " · Tutok";
+      if (Math.floor(now / 1000) % 15 === 0) render();
+    }
+  }, 250);
+  document.addEventListener("visibilitychange", render);
+})();
+</script>
