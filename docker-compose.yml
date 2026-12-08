@@ -1,0 +1,16 @@
+# Starts a local PostgreSQL for development: docker compose up -d
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: tutok
+      POSTGRES_PASSWORD: tutok
+      POSTGRES_DB: tutok
+    ports:
+      - "5432:5432"
+    volumes:
+      - tutok-data:/var/lib/postgresql/data
+
+volumes:
+  tutok-data:

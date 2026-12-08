@@ -1,0 +1,80 @@
+-- Tutok database schema. Safe to run more than once.
+
+create table if not exists users (
+  id serial primary key,
+  username text not null,
+  password_hash text not null,
+  daily_goal_minutes integer not null default 240
+    check (daily_goal_minutes between 30 and 960),
+  created_at timestamptz not null default now()
+);
+-- Usernames are unique regardless of upper/lower case.
+create unique index if not exists users_username_lower_idx on users (lower(username));
+
+create table if not exists subjects (
+  id serial primary key,
+  user_id integer not null references users(id) on delete cascade,
+  name text not null,
+  -- A palette key ('c0'..'c7') or a custom hex color like '#1a2b3c'.
+  color text not null default 'c0',
+  created_at timestamptz not null default now()
+);
+create unique index if not exists subjects_user_name_idx on subjects (user_id, lower(name));
+
+-- Finished study sessions. The subject's name and color are copied in, so
+-- renaming or deleting a subject never changes history.
+create table if not exists sessions (
+  id serial primary key,
+  user_id integer not null references users(id) on delete cascade,
+  subject_id integer references subjects(id) on delete set null,
+  subject_name text not null,
+  subject_color text,
+  started_at timestamptz not null,
+  ended_at timestamptz not null,
+  duration_ms integer not null check (duration_ms >= 0)
+);
+create index if not exists sessions_user_started_idx on sessions (user_id, started_at);
+
+-- The one session a user currently has open (running or paused).
+-- Elapsed time = accumulated_ms + (now - running_since), so it never depends on a browser staying open.
+create table if not exists timers (
+  user_id integer primary key references users(id) on delete cascade,
+  subject_id integer references subjects(id) on delete set null,
+  subject_name text not null,
+  subject_color text,
+  session_start timestamptz not null,
+  running_since timestamptz,
+  accumulated_ms integer not null default 0
+);
+
+-- v0.3: friends and study groups.
+
+-- One row per friend request. The pair (A, B) can only exist once, whichever side asked first.
+create table if not exists friendships (
+  id serial primary key,
+  requester_id integer not null references users(id) on delete cascade,
+  addressee_id integer not null references users(id) on delete cascade,
+  status text not null default 'pending' check (status in ('pending', 'accepted')),
+  created_at timestamptz not null default now(),
+  check (requester_id <> addressee_id)
+);
+create unique index if not exists friendships_pair_idx
+  on friendships (least(requester_id, addressee_id), greatest(requester_id, addressee_id));
+create index if not exists friendships_addressee_idx on friendships (addressee_id);
+
+create table if not exists study_groups (
+  id serial primary key,
+  name text not null,
+  owner_id integer not null references users(id) on delete cascade,
+  -- Members share this code so friends can join.
+  invite_code text not null unique,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists group_members (
+  group_id integer not null references study_groups(id) on delete cascade,
+  user_id integer not null references users(id) on delete cascade,
+  joined_at timestamptz not null default now(),
+  primary key (group_id, user_id)
+);
+create index if not exists group_members_user_idx on group_members (user_id);

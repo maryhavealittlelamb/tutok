@@ -1,0 +1,31 @@
+import { colorVar } from "../colors.js";
+import { short, timeOfDay } from "../format.js";
+
+export default function SessionLog({ sessions, onRemove }) {
+  return (
+    <section className="log" aria-label="Sessions">
+      <h2>Today's sessions</h2>
+      {sessions.length === 0 ? (
+        <div className="empty">No finished sessions yet today. Each time you press Finish, it shows up here.</div>
+      ) : (
+        <ul>
+          {[...sessions].reverse().map((s) => (
+            <li key={s.id}>
+              <span className="who">
+                <span className="sdot" style={{ background: colorVar(s.subjectColor) }} />
+                <span className="t">{s.subjectName}</span>
+              </span>
+              <span className="len">{short(s.durationMs)}</span>
+              <span className="range">
+                {timeOfDay(s.startedAt)} to {timeOfDay(s.endedAt)}
+              </span>
+              <button className="link remove" type="button" aria-label={`Remove ${s.subjectName} session at ${timeOfDay(s.startedAt)}`} onClick={() => onRemove(s.id)}>
+                Remove
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
