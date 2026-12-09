@@ -114,6 +114,22 @@ export function groupsRouter({ pool }) {
     res.json({ leaderboard: await rankUsers(pool, rows.map((r) => r.user_id), range, req.userId) });
   });
 
+  // Gives the group a new invite code. The old code stops working; current members stay.
+  router.post("/:id/invite-code", async (req, res) => {
+    const group = await memberGroup(parse(idSchema, req.params.id), req.userId);
+    if (group.owner_id !== req.userId) throw new HttpError(403, "Only the owner can change the invite code");
+    for (let attempt = 0; attempt < 5; attempt++) {
+      try {
+        await pool.query("update study_groups set invite_code = $1 where id = $2", [newCode(), group.id]);
+        const fresh = await memberGroup(group.id, req.userId);
+        return res.json({ group: toGroup(fresh, req.userId) });
+      } catch (err) {
+        if (err.code !== "23505") throw err; // collision with another group's code: try again
+      }
+    }
+    throw new HttpError(500, "Couldn't create a new code. Please try again.");
+  });
+
   router.post("/:id/leave", async (req, res) => {
     const group = await memberGroup(parse(idSchema, req.params.id), req.userId);
     if (group.owner_id === req.userId) throw new HttpError(400, "Owners can't leave their group. Delete it instead.");

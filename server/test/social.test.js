@@ -249,3 +249,27 @@ test("groups: list shows only your groups with member counts", async () => {
   assert.deepEqual(theirs.map((g) => g.name), ["One"]);
   assert.equal(theirs[0].isOwner, false);
 });
+
+test("groups: the owner can rotate the invite code", async () => {
+  const A = await signedIn("alice");
+  const B = await signedIn("bobby");
+  const C = await signedIn("carol");
+  const g = (await A.post("/api/groups").send({ name: "Rotate me" })).body.group;
+  await B.post("/api/groups/join").send({ code: g.inviteCode }).expect(200);
+
+  await B.post(`/api/groups/${g.id}/invite-code`).expect(403); // members can't
+  await C.post(`/api/groups/${g.id}/invite-code`).expect(404); // outsiders can't see it exists
+
+  const rotated = await A.post(`/api/groups/${g.id}/invite-code`);
+  assert.equal(rotated.status, 200);
+  const fresh = rotated.body.group.inviteCode;
+  assert.match(fresh, /^[A-HJKMNP-Z2-9]{8}$/);
+  assert.notEqual(fresh, g.inviteCode);
+
+  await C.post("/api/groups/join").send({ code: g.inviteCode }).expect(404); // old code is dead
+  await C.post("/api/groups/join").send({ code: fresh }).expect(200);
+  // Existing members stay, and see the new code.
+  const seen = (await B.get(`/api/groups/${g.id}`)).body;
+  assert.equal(seen.group.inviteCode, fresh);
+  assert.equal(seen.members.length, 3);
+});

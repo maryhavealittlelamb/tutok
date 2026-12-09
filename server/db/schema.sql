@@ -34,6 +34,7 @@ create table if not exists sessions (
   duration_ms integer not null check (duration_ms >= 0)
 );
 create index if not exists sessions_user_started_idx on sessions (user_id, started_at);
+create index if not exists sessions_subject_idx on sessions (subject_id);
 
 -- The one session a user currently has open (running or paused).
 -- Elapsed time = accumulated_ms + (now - running_since), so it never depends on a browser staying open.

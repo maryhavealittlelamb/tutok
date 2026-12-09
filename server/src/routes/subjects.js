@@ -40,20 +40,35 @@ export function subjectsRouter({ pool }) {
     }
   });
 
+  // Renaming or recoloring a subject also updates its past sessions and the open timer, so a typo fix shows everywhere.
+  // Sessions of a deleted subject keep the name and color they had.
   router.patch("/:id", async (req, res) => {
     const id = parse(idSchema, req.params.id);
     const body = parse(updateSchema, req.body);
+    const client = await pool.connect();
     try {
-      const { rows } = await pool.query(
+      await client.query("begin");
+      const { rows } = await client.query(
         `update subjects set name = coalesce($3, name), color = coalesce($4, color)
          where id = $1 and user_id = $2 returning *`,
         [id, req.userId, body.name ?? null, body.color ?? null],
       );
-      if (!rows[0]) throw new HttpError(404, "Subject not found");
-      res.json({ subject: toSubject(rows[0]) });
+      const subject = rows[0];
+      if (!subject) throw new HttpError(404, "Subject not found");
+      for (const table of ["sessions", "timers"]) {
+        await client.query(
+          `update ${table} set subject_name = $1, subject_color = $2 where subject_id = $3 and user_id = $4`,
+          [subject.name, subject.color, id, req.userId],
+        );
+      }
+      await client.query("commit");
+      res.json({ subject: toSubject(subject) });
     } catch (err) {
+      await client.query("rollback").catch(() => {});
       if (err.code === "23505") throw new HttpError(409, "You already have a subject with that name");
       throw err;
+    } finally {
+      client.release();
     }
   });
 

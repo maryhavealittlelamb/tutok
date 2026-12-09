@@ -2,7 +2,7 @@ import { config } from "./config.js";
 import { createPool } from "./db.js";
 import { createApp } from "./app.js";
 
-const pool = createPool(config.databaseUrl);
+const pool = createPool(config.databaseUrl, config.databaseSsl);
 
 try {
   await pool.query("select 1");

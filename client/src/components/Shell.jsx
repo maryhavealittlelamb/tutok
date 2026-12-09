@@ -2,11 +2,13 @@ import { useEffect, useState } from "react";
 import Dashboard from "./Dashboard.jsx";
 import FriendsPage from "./FriendsPage.jsx";
 import GroupsPage from "./GroupsPage.jsx";
+import StatsPage from "./StatsPage.jsx";
 
 const TABS = [
   ["timer", "Timer"],
   ["friends", "Friends"],
   ["groups", "Groups"],
+  ["stats", "Stats"],
 ];
 
 const fromHash = () => {
@@ -25,6 +27,28 @@ export default function Shell({ user, onUserChange, onLogout }) {
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
 
+  // Chrome and Edge offer an install prompt; we show our own button for it. (On iPhone: Share, then Add to Home Screen.)
+  const [installEvent, setInstallEvent] = useState(null);
+  useEffect(() => {
+    const onPrompt = (e) => {
+      e.preventDefault();
+      setInstallEvent(e);
+    };
+    const onInstalled = () => setInstallEvent(null);
+    window.addEventListener("beforeinstallprompt", onPrompt);
+    window.addEventListener("appinstalled", onInstalled);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", onPrompt);
+      window.removeEventListener("appinstalled", onInstalled);
+    };
+  }, []);
+
+  async function install() {
+    installEvent.prompt();
+    await installEvent.userChoice;
+    setInstallEvent(null);
+  }
+
   function go(key) {
     window.location.hash = key === "timer" ? "" : key;
     setTab(key);
@@ -34,9 +58,16 @@ export default function Shell({ user, onUserChange, onLogout }) {
     <div className="wrap">
       <header className="topbar">
         <h1 className="brand">Tutok</h1>
-        <button className="link" type="button" onClick={onLogout}>
-          {user.username} · Log out
-        </button>
+        <span className="top-actions">
+          {installEvent && (
+            <button className="link" type="button" onClick={install}>
+              Install app
+            </button>
+          )}
+          <button className="link" type="button" onClick={onLogout}>
+            {user.username} · Log out
+          </button>
+        </span>
       </header>
 
       <nav className="tabs" aria-label="Pages">
@@ -52,6 +83,7 @@ export default function Shell({ user, onUserChange, onLogout }) {
       </div>
       {tab === "friends" && <FriendsPage />}
       {tab === "groups" && <GroupsPage />}
+      {tab === "stats" && <StatsPage user={user} />}
     </div>
   );
 }

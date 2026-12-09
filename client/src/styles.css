@@ -99,6 +99,11 @@ button:focus-visible, input:focus-visible, .sw:focus-within { outline: 3px solid
 .chip.add { border-style: dashed; background: transparent; color: var(--muted); }
 .chip-wrap { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; }
 .chip-btn { border: 1.5px solid var(--line); background: var(--surface); color: var(--danger); width: 34px; height: 34px; border-radius: 50%; font-weight: 600; line-height: 1; flex: none; display: inline-grid; place-items: center; padding: 0; }
+.chip-edit { color: var(--muted); }
+.notify { margin-top: -14px; }
+.notify label { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 0.9rem; cursor: pointer; }
+.notify input { width: 18px; height: 18px; accent-color: var(--accent); }
+.goal-block { display: flex; flex-direction: column; gap: 14px; }
 .chip-col i { display: block; width: 16px; height: 16px; border-radius: 50%; }
 .sdot { width: 10px; height: 10px; border-radius: 50%; flex: none; background: var(--muted); }
 .add-form { display: flex; flex-direction: column; gap: 12px; align-items: center; width: 100%; max-width: 380px; }
@@ -170,6 +175,8 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 .auth .switch { color: var(--muted); font-size: 0.9rem; }
 
 /* Tabs */
+.top-actions { display: flex; gap: 16px; align-items: baseline; }
+.boot p { margin: 0 0 16px; }
 .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-top: -12px; }
 .tabs button { border: 0; background: none; color: var(--muted); padding: 10px 14px; font-weight: 600; border-bottom: 2px solid transparent; margin-bottom: -1px; }
 .tabs button[aria-current="page"] { color: var(--fg); border-bottom-color: var(--accent); }
@@ -213,5 +220,32 @@ button.small { padding: 7px 14px; font-size: 0.9rem; }
 .code-row { display: flex; align-items: center; gap: 12px; }
 .code { font-size: 1.4rem; letter-spacing: 0.18em; padding: 8px 14px; user-select: all; }
 .danger-zone { border-top: 1px solid var(--line); padding-top: 14px; }
+
+/* Stats */
+.refetching { opacity: 0.6; transition: opacity 0.15s; }
+.streak { gap: 6px; }
+.streak-main { display: flex; align-items: baseline; gap: 12px; }
+.hero { font-family: var(--font-display); font-weight: 700; font-size: 4.5rem; line-height: 1; letter-spacing: -0.03em; }
+.hero-label { font-weight: 600; color: var(--muted); }
+.stats4 { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 18px; }
+.stat small { display: block; color: var(--muted); font-size: 0.8rem; }
+.chart { position: relative; }
+.chart svg { display: block; max-width: 100%; overflow: visible; }
+.chart svg:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
+.chart text { fill: var(--muted); font: 11px var(--font-body); }
+.chart text.today { fill: var(--fg); font-weight: 700; }
+.chart .grid { stroke: var(--line); stroke-width: 1; }
+.chart .bar { fill: var(--accent); }
+.chart .goal { stroke: var(--muted); stroke-width: 1.5; }
+.chart .goal-label { fill: var(--fg); font-weight: 600; }
+.tip { position: absolute; transform: translate(-50%, -100%); background: var(--fg); color: var(--bg); padding: 6px 10px; border-radius: 8px; font-size: 0.8rem; white-space: nowrap; pointer-events: none; display: flex; flex-direction: column; gap: 1px; z-index: 2; }
+.tip strong { font-size: 0.95rem; }
+.tip span { opacity: 0.85; }
+.table-view summary { cursor: pointer; font-size: 0.9rem; }
+.table-scroll { max-height: 18rem; overflow: auto; margin-top: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.table-scroll table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.table-scroll th, .table-scroll td { text-align: left; padding: 8px 12px; border-top: 1px solid var(--line); font-weight: 400; }
+.table-scroll thead th { border-top: 0; font-weight: 600; position: sticky; top: 0; background: var(--surface); }
+.table-scroll tbody th { font-weight: 500; }
 
 @media (prefers-reduced-motion: reduce) { .dot { animation: none !important; } .fill { transition: none; } }

@@ -12,6 +12,7 @@ import { timerRouter } from "./routes/timer.js";
 import { sessionsRouter } from "./routes/sessions.js";
 import { friendsRouter } from "./routes/friends.js";
 import { groupsRouter } from "./routes/groups.js";
+import { statsRouter } from "./routes/stats.js";
 
 // Builds the Express app. The pool and config are passed in so tests can use their own.
 export function createApp({ pool, config }) {
@@ -44,6 +45,7 @@ export function createApp({ pool, config }) {
   app.use("/api/sessions", auth, sessionsRouter(ctx));
   app.use("/api/friends", auth, friendsRouter(ctx));
   app.use("/api/groups", auth, groupsRouter(ctx));
+  app.use("/api/stats", auth, statsRouter(ctx));
   app.use("/api", (_req, _res, next) => next(new HttpError(404, "Not found")));
 
   // In production, serve the built React app and fall back to index.html for any other page.

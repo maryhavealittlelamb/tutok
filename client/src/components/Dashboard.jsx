@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../api.js";
 import { clock, dayStart } from "../format.js";
+import { notificationsSupported, notifyGoalReached, readNotifyPref } from "../notify.js";
 import GoalSection from "./GoalSection.jsx";
+import NotifyToggle from "./NotifyToggle.jsx";
 import SessionLog from "./SessionLog.jsx";
 import Stats from "./Stats.jsx";
 import SubjectPicker from "./SubjectPicker.jsx";
@@ -111,11 +113,17 @@ export default function Dashboard({ user, onUserChange, onLogout }) {
     setSubjects((list) => [...list, res.subject]);
     setSelectedId(res.subject.id);
   }
+  // Recoloring or renaming also updates old sessions and the open timer, so reload everything.
   const recolorSubject = (id, color) =>
     act(async () => {
-      const res = await api.patch(`/subjects/${id}`, { color });
-      setSubjects((list) => list.map((s) => (s.id === id ? res.subject : s)));
+      await api.patch(`/subjects/${id}`, { color });
+      await refresh();
     });
+  // Errors (like a duplicate name) are thrown to the picker, which shows them next to the field.
+  async function renameSubject(id, name) {
+    await api.patch(`/subjects/${id}`, { name });
+    await refresh();
+  }
   const removeSubject = (id) =>
     act(async () => {
       await api.del(`/subjects/${id}`);
@@ -154,6 +162,17 @@ export default function Dashboard({ user, onUserChange, onLogout }) {
   }
   const perSubject = [...per.values()].sort((a, b) => b.ms - a.ms);
 
+  // Tell the user once a day when the goal is crossed while the app is open (opt-in, this device only).
+  const goalMs = user.dailyGoalMinutes * 60000;
+  const [notifyOn, setNotifyOn] = useState(readNotifyPref);
+  const prevTotal = useRef(null);
+  useEffect(() => {
+    if (loading) return;
+    const prev = prevTotal.current;
+    prevTotal.current = totalMs;
+    if (notifyOn && prev !== null && prev < goalMs && totalMs >= goalMs) notifyGoalReached(goalMs);
+  }, [totalMs, goalMs, loading, notifyOn]);
+
   if (loading) return <div className="boot">Loading…</div>;
 
   const state = running ? "running" : active ? "paused" : "idle";
@@ -191,6 +210,7 @@ export default function Dashboard({ user, onUserChange, onLogout }) {
           onSelect={setSelectedId}
           onAdd={addSubject}
           onRecolor={recolorSubject}
+          onRename={renameSubject}
           onRemove={removeSubject}
         />
 
@@ -207,7 +227,10 @@ export default function Dashboard({ user, onUserChange, onLogout }) {
         <p className="hint">{hint}</p>
       </section>
 
-      <GoalSection totalMs={totalMs} goalMinutes={user.dailyGoalMinutes} onSave={saveGoal} />
+      <div className="goal-block">
+        <GoalSection totalMs={totalMs} goalMinutes={user.dailyGoalMinutes} onSave={saveGoal} />
+        {notificationsSupported() && <NotifyToggle enabled={notifyOn} onChange={setNotifyOn} />}
+      </div>
       <Stats totalMs={totalMs} count={sessions.length + (active ? 1 : 0)} longestMs={longestMs} perSubject={perSubject} />
       <SessionLog sessions={sessions} onRemove={removeSession} />
 
@@ -215,8 +238,8 @@ export default function Dashboard({ user, onUserChange, onLogout }) {
         <summary>How the timer works</summary>
         <p>
           The timer lives on the server as timestamps. Elapsed time is <code>accumulated + (now - runningSince)</code>, so closing the
-          tab, locking your phone or switching devices never loses time. Each finished session keeps its subject's name and color, so
-          deleting or recoloring a subject never changes your history.
+          tab, locking your phone or switching devices never loses time. If you delete a subject, its past sessions keep the name and color
+          they had. Renaming or recoloring a subject updates its history too.
         </p>
       </details>
     </div>

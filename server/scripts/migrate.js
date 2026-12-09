@@ -7,7 +7,7 @@ import { createPool } from "../src/db.js";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const sql = fs.readFileSync(path.resolve(here, "../db/schema.sql"), "utf8");
 
-const pool = createPool(config.databaseUrl);
+const pool = createPool(config.databaseUrl, config.databaseSsl);
 try {
   await pool.query(sql);
   console.log("Database is up to date.");

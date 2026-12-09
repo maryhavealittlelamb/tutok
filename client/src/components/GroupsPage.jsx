@@ -184,6 +184,11 @@ function GroupDetail({ id, onBack }) {
           </button>
         </div>
         <p className="note">Share this code. Anyone who has it can join.</p>
+        {group.isOwner && (
+          <ConfirmButton confirmText="Tap again: the old code will stop working" onConfirm={() => run(() => api.post(`/groups/${id}/invite-code`))}>
+            Get a new code
+          </ConfirmButton>
+        )}
       </section>
 
       <section aria-label="Group leaderboard" className="panel">

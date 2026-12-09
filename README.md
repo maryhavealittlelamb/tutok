@@ -16,6 +16,10 @@ A study timer for students. Pick a subject, press start, and Tutok keeps track o
 - Leaderboards for today and this week among you and your friends, with a live "studying now" status
 - Study groups: create one, share the invite code, and compete inside the group
 - The timer keeps running on the server, so closing the tab, locking your phone or switching devices never loses time
+- Stats tab: a study streak (a day counts at 10 minutes or more), a chart of the last 7, 30 or 90 days with your goal line, totals, best day, and time per subject, with a table view of the same numbers
+- Rename subjects (your history follows the new name) and get a new invite code for a group if the old one leaks
+- Installable app (PWA): add it to your home screen, and it opens offline with a clear "can't reach Tutok" screen
+- Optional notification when you reach your daily goal (this device only, see notes below)
 - Light and dark mode that follow your device
 
 ## Tech stack
@@ -81,7 +85,9 @@ elapsed = accumulated + (now - runningSince)
 
 Pausing moves the running stretch into `accumulated` and clears `runningSince`. Because only timestamps are stored, the time stays correct when the tab sleeps, the page reloads or you open Tutok on another device. The server sends its own clock with every timer response, so a device with a wrong clock still shows the right time.
 
-Finished sessions keep a copy of the subject's name and color. Renaming, recoloring or deleting a subject never changes your history.
+Finished sessions keep a copy of the subject's name and color. Renaming or recoloring a subject updates that copy, so your history shows the new name and color. Deleting a subject keeps its past sessions as they were.
+
+Statistics are worked out on the server in your time zone. Only finished sessions count, and a session counts on the day it started. The streak is not broken until today ends, so you still have time to study today.
 
 ## Project structure
 
@@ -90,20 +96,24 @@ tutok/
 ├── client/                 React app (Vite)
 │   └── src/
 │       ├── components/     Shell (tabs), Dashboard, SubjectPicker, GoalSection, Stats, SessionLog,
-│       │                   FriendsPage, GroupsPage, Leaderboard, AuthForm
+│       │                   StatsPage, BarChart, NotifyToggle, FriendsPage, GroupsPage, Leaderboard, AuthForm
+│       ├── notify.js       goal notification helpers
 │       ├── api.js          fetch wrapper for the API
 │       ├── hooks.js        leaderboard loading and refreshing
 │       ├── colors.js       subject color palette helpers
 │       └── styles.css      all styles, with light and dark tokens
+│   └── public/             manifest, service worker, icons
 ├── server/
 │   ├── db/schema.sql       tables: users, subjects, sessions, timers, friendships, study_groups, group_members
 │   ├── scripts/migrate.js  applies schema.sql
 │   ├── src/
-│   │   ├── routes/         auth, me, subjects, timer, sessions, friends, groups
+│   │   ├── routes/         auth, me, subjects, timer, sessions, friends, groups, stats
 │   │   ├── lib/            validation helpers, leaderboard ranking
 │   │   ├── middleware/     login check
 │   │   └── app.js          builds the Express app
-│   └── test/               API tests (accounts, timer, friends, groups, leaderboards)
+│   └── test/               API tests (accounts, timer, friends, groups, leaderboards, stats)
+├── Dockerfile, render.yaml  deployment (see docs/DEPLOY.md)
+├── docs/DEPLOY.md          step-by-step deployment guide
 ├── prototype/              the original single-file version (v0.1)
 ├── docker-compose.yml      local PostgreSQL
 └── .env.example            settings template
@@ -120,13 +130,14 @@ All routes except register, login and health need a login cookie. Errors look li
 | POST | `/api/auth/logout` | Log out |
 | GET / PATCH | `/api/me` | Read the profile / change `dailyGoalMinutes` |
 | GET / POST | `/api/subjects` | List / create `{ name, color }` |
-| PATCH / DELETE | `/api/subjects/:id` | Rename or recolor / delete |
+| PATCH / DELETE | `/api/subjects/:id` | Rename or recolor (also updates your history) / delete |
 | GET | `/api/timer` | The open session, or `null` |
 | POST | `/api/timer/start` | Start `{ subjectId }`, or resume a paused session |
 | POST | `/api/timer/pause` | Pause |
 | POST | `/api/timer/finish` | End the session and save it |
 | GET | `/api/sessions?from=&to=` | Sessions that started in an ISO date-time range |
 | DELETE | `/api/sessions/:id` | Remove a session |
+| GET | `/api/stats?days=&tz=` | Daily totals, time per subject, totals and streak for the last 1 to 366 days |
 | GET | `/api/friends` | Your friends, requests for you and requests you sent |
 | POST | `/api/friends/requests` | Send a request `{ username }` (accepts it if they already asked you) |
 | POST | `/api/friends/requests/:id/accept` | Accept a request |
@@ -137,6 +148,7 @@ All routes except register, login and health need a login cookie. Errors look li
 | POST | `/api/groups/join` | Join with an invite code `{ code }` |
 | GET | `/api/groups/:id` | Group details, invite code and members (members only) |
 | GET | `/api/groups/:id/leaderboard?from=&to=` | Ranking of the group's members |
+| POST | `/api/groups/:id/invite-code` | Replace the invite code; the old one stops working (owner) |
 | POST | `/api/groups/:id/leave` | Leave a group (owners delete it instead) |
 | DELETE | `/api/groups/:id` | Delete a group (owner) |
 | DELETE | `/api/groups/:id/members/:userId` | Remove a member (owner) |
@@ -151,21 +163,24 @@ All routes except register, login and health need a login cookie. Errors look li
 
 ## Deploying
 
-1. Set `NODE_ENV=production`, a long random `JWT_SECRET`, and `DATABASE_URL` on your host. Set `TRUST_PROXY=1` if you are behind a reverse proxy.
-2. Run `npm install && npm run build && npm run db:migrate`.
-3. Start with `npm start`. Express serves the API and the built client from one port.
+Tutok ships with a `Dockerfile` and a `render.yaml` blueprint, and `docs/DEPLOY.md` walks through hosting it step by step (Render, plain Docker, or a server without Docker), including every environment variable and backups.
 
-Serve it over HTTPS. In production the login cookie is marked `Secure`.
+In short: set `NODE_ENV=production`, a long random `JWT_SECRET` and `DATABASE_URL` (add `DATABASE_SSL=true` if your host requires it, and `TRUST_PROXY=1` behind a proxy), run `npm run db:migrate`, then `npm start`. Express serves the API and the built client from one port. Use HTTPS: the login cookie is `Secure` in production, and the app can only be installed over HTTPS.
+
+## Install and notifications
+
+- On Android and desktop Chrome or Edge, use the **Install app** button in Tutok or the browser menu. On iPhone, open Tutok in Safari and choose Share, then Add to Home Screen.
+- The goal notification is opt-in on the Timer tab and is saved per device. It appears only while Tutok is open (in a tab or the installed app) and only the moment you cross your goal, once a day. Tutok does not use push servers, so it cannot notify you while the app is closed.
+- The service worker never stores API responses, so your data is always live.
 
 ## Roadmap
 
 - [x] **v0.1** Single-file timer with subjects, pause and daily goal (see `prototype/`)
 - [x] **v0.2** React + Express + PostgreSQL with accounts
 - [x] **v0.3** Friends, daily and weekly leaderboards, study groups
-- [ ] Your own weekly and monthly statistics and a study streak
-- [ ] Rename subjects, and a way to rotate a group's invite code
+- [x] **v0.4** Statistics and streak, rename subjects, rotate invite codes, installable app, deploy files
 - [ ] Password reset by email
-- [ ] Installable app (PWA) with a timer notification
+- [ ] Push notifications that work while the app is closed
 
 ## Security notes
 

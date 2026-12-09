@@ -217,3 +217,29 @@ test("invalid JSON and unknown API routes return JSON errors", async () => {
   const nf = await request(app).get("/api/nope");
   assert.equal(nf.status, 404);
 });
+
+test("renaming or recoloring a subject also updates its history and the open timer", async () => {
+  const agent = await signedIn();
+  const subj = (await agent.post("/api/subjects").send({ name: "Java", color: "c0" })).body.subject;
+  await agent.post("/api/subjects").send({ name: "Networking" });
+
+  await agent.post("/api/timer/start").send({ subjectId: subj.id });
+  await sleep(1100);
+  await agent.post("/api/timer/finish").expect(200);
+  await agent.post("/api/timer/start").send({ subjectId: subj.id }); // an open session too
+
+  const clash = await agent.patch(`/api/subjects/${subj.id}`).send({ name: "networking" });
+  assert.equal(clash.status, 409);
+
+  const patched = await agent.patch(`/api/subjects/${subj.id}`).send({ name: "Java 2", color: "#112233" });
+  assert.equal(patched.status, 200);
+
+  const from = new Date(Date.now() - 3600e3).toISOString();
+  const to = new Date(Date.now() + 3600e3).toISOString();
+  const { sessions } = (await agent.get("/api/sessions").query({ from, to })).body;
+  assert.equal(sessions[0].subjectName, "Java 2");
+  assert.equal(sessions[0].subjectColor, "#112233");
+  const { timer } = (await agent.get("/api/timer")).body;
+  assert.equal(timer.subjectName, "Java 2");
+  assert.equal(timer.subjectColor, "#112233");
+});
