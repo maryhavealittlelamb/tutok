@@ -257,3 +257,5 @@ button.small { padding: 7px 14px; font-size: 0.9rem; }
 .account-form h3 { margin: 0; font-size: 1rem; }
 .account-form .go { align-self: flex-start; }
 .top-actions .link[aria-current="page"] { color: var(--fg); font-weight: 600; }
+.notify .notify-hint { min-height: 0; font-size: 0.82rem; margin: 2px 0 0 28px; }
+.notify .link { margin-left: 28px; }

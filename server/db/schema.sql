@@ -93,3 +93,23 @@ create table if not exists password_resets (
   created_at timestamptz not null default now()
 );
 create index if not exists password_resets_user_idx on password_resets (user_id);
+
+-- v0.6: push notifications while the app is closed. One row per browser or phone that opted in.
+create table if not exists push_subscriptions (
+  id serial primary key,
+  user_id integer not null references users(id) on delete cascade,
+  endpoint text not null unique,
+  p256dh text not null,
+  auth text not null,
+  -- The device's time zone, so "today" for the daily goal matches what the person sees.
+  tz text not null default 'UTC',
+  created_at timestamptz not null default now()
+);
+create index if not exists push_subscriptions_user_idx on push_subscriptions (user_id);
+
+-- Remembers that today's goal notification was already sent, so it is sent once per day.
+create table if not exists push_goal_sent (
+  user_id integer not null references users(id) on delete cascade,
+  day date not null,
+  primary key (user_id, day)
+);

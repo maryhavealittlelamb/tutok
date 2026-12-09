@@ -1,4 +1,5 @@
 import { short } from "./format.js";
+import { pushFlagOn } from "./push.js";
 
 const PREF_KEY = "tutok.notifyGoal";
 const DONE_KEY = "tutok.goalNotifiedOn";
@@ -38,6 +39,7 @@ export function disableNotify() {
 // otherwise a plain notification.
 export async function notifyGoalReached(goalMs) {
   if (!notificationsSupported() || Notification.permission !== "granted") return;
+  if (pushFlagOn()) return; // the server sends this one, even with the app closed
   if (store((s) => s.getItem(DONE_KEY) === today(), false)) return;
   store((s) => s.setItem(DONE_KEY, today()));
 

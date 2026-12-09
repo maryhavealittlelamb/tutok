@@ -20,7 +20,7 @@ A study timer for students. Pick a subject, press start, and Tutok keeps track o
 - Password reset by email: add an optional email to your account, and get a one-time link that lasts 1 hour if you forget your password
 - Rename subjects (your history follows the new name) and get a new invite code for a group if the old one leaks
 - Installable app (PWA): add it to your home screen, and it opens offline with a clear "can't reach Tutok" screen
-- Optional notification when you reach your daily goal (this device only, see notes below)
+- Optional notification when you reach your daily goal. With push set up on the server it arrives even when the app is closed; otherwise only while Tutok is open
 - Light and dark mode that follow your device
 
 ## Tech stack
@@ -28,7 +28,7 @@ A study timer for students. Pick a subject, press start, and Tutok keeps track o
 | Part | Tools |
 | --- | --- |
 | Client | React 18, Vite |
-| Server | Node.js 20+, Express 5, `pg`, zod, bcryptjs, jsonwebtoken, helmet, nodemailer |
+| Server | Node.js 20+, Express 5, `pg`, zod, bcryptjs, jsonwebtoken, helmet, nodemailer, web-push |
 | Database | PostgreSQL 16 |
 | Tests | Node's built-in test runner and supertest |
 
@@ -98,7 +98,8 @@ tutok/
 │   └── src/
 │       ├── components/     Shell (tabs), Dashboard, SubjectPicker, GoalSection, Stats, SessionLog,
 │       │                   AccountPage, ResetForm, StatsPage, BarChart, NotifyToggle, FriendsPage, GroupsPage, Leaderboard, AuthForm
-│       ├── notify.js       goal notification helpers
+│       ├── notify.js       in-page goal notification
+│       ├── push.js         push subscription helpers
 │       ├── api.js          fetch wrapper for the API
 │       ├── hooks.js        leaderboard loading and refreshing
 │       ├── colors.js       subject color palette helpers
@@ -108,11 +109,11 @@ tutok/
 │   ├── db/schema.sql       tables: users, subjects, sessions, timers, friendships, study_groups, group_members
 │   ├── scripts/migrate.js  applies schema.sql
 │   ├── src/
-│   │   ├── routes/         auth, me, subjects, timer, sessions, friends, groups, stats
-│   │   ├── lib/            validation helpers, leaderboard ranking, mailer
+│   │   ├── routes/         auth, me, subjects, timer, sessions, friends, groups, stats, push
+│   │   ├── lib/            validation helpers, leaderboard ranking, mailer, push, goal notifier
 │   │   ├── middleware/     login check
 │   │   └── app.js          builds the Express app
-│   └── test/               API tests (accounts, timer, friends, groups, leaderboards, stats, password reset)
+│   └── test/               API tests (accounts, timer, friends, groups, leaderboards, stats, password reset, push)
 ├── Dockerfile, render.yaml  deployment (see docs/DEPLOY.md)
 ├── docs/DEPLOY.md          step-by-step deployment guide
 ├── prototype/              the original single-file version (v0.1)
@@ -143,6 +144,10 @@ All routes except register, login and health need a login cookie. Errors look li
 | GET | `/api/sessions?from=&to=` | Sessions that started in an ISO date-time range |
 | DELETE | `/api/sessions/:id` | Remove a session |
 | GET | `/api/stats?days=&tz=` | Daily totals, time per subject, totals and streak for the last 1 to 366 days |
+| GET | `/api/push/options` | Whether push is set up, and the public key |
+| POST | `/api/push/subscribe` | Register this device `{ subscription, tz }` |
+| POST | `/api/push/unsubscribe` | Remove this device `{ endpoint }` |
+| POST | `/api/push/test` | Send a test notification to this device `{ endpoint }` |
 | GET | `/api/friends` | Your friends, requests for you and requests you sent |
 | POST | `/api/friends/requests` | Send a request `{ username }` (accepts it if they already asked you) |
 | POST | `/api/friends/requests/:id/accept` | Accept a request |
@@ -175,7 +180,9 @@ In short: set `NODE_ENV=production`, a long random `JWT_SECRET` and `DATABASE_UR
 ## Install and notifications
 
 - On Android and desktop Chrome or Edge, use the **Install app** button in Tutok or the browser menu. On iPhone, open Tutok in Safari and choose Share, then Add to Home Screen.
-- The goal notification is opt-in on the Timer tab and is saved per device. It appears only while Tutok is open (in a tab or the installed app) and only the moment you cross your goal, once a day. Tutok does not use push servers, so it cannot notify you while the app is closed.
+- The goal notification is opt-in on the Timer tab and is saved per device. If the server has push keys (see `docs/DEPLOY.md`), the server sends it the moment your running timer crosses your goal, even when the app is closed, once a day. Without keys, it only appears while Tutok is open.
+- Push needs HTTPS. On iPhone it also needs the app added to the Home Screen first. Hosts that sleep when idle can delay it.
+- For privacy, a push message contains only the title and text, and the server keeps your device's push address and your time zone so that "today" matches your day.
 - The service worker never stores API responses, so your data is always live.
 
 ## Roadmap
@@ -184,8 +191,8 @@ In short: set `NODE_ENV=production`, a long random `JWT_SECRET` and `DATABASE_UR
 - [x] **v0.2** React + Express + PostgreSQL with accounts
 - [x] **v0.3** Friends, daily and weekly leaderboards, study groups
 - [x] **v0.4** Statistics and streak, rename subjects, rotate invite codes, installable app, deploy files
-- [x] **v0.5** Password reset by email (push notifications are next)
-- [ ] Push notifications that work while the app is closed
+- [x] **v0.5** Password reset by email
+- [x] **v0.6** Push notifications that work while the app is closed
 
 ## Security notes
 

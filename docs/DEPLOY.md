@@ -19,6 +19,8 @@ Use HTTPS. The login cookie is marked `Secure` in production, and browsers only 
 | `SMTP_SECURE` | no | `true` only for port 465. |
 | `SMTP_USER`, `SMTP_PASS` | usually | Your SMTP login. Many providers want an app password or API key here, not your normal password. |
 | `MAIL_FROM` | no | The sender shown on emails, for example `Tutok <no-reply@yourdomain.com>`. Many providers only allow addresses you have verified with them. |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | for push | Keys for notifications that work while the app is closed. Create them with `npm run vapid`. Without them, notifications only work while Tutok is open. |
+| `VAPID_SUBJECT` | for push | A contact for the push services, written as `mailto:you@example.com` or your site's address. |
 | `PORT` | no | Most hosts set this for you. Defaults to 4000. |
 
 The server creates or updates the database tables every time it starts, so there is no separate migration step.
@@ -81,6 +83,20 @@ Tutok sends reset links through any SMTP provider, so you are not tied to one co
 Notes: the link works once and expires after 1 hour. Only a hash of the link is stored. A person can request a reset for an account at most once a minute, and each address is limited to a few requests per hour. Existing logins on other devices stay signed in until they expire (7 days). Accounts without an email cannot be recovered by this feature.
 
 While developing on your own computer you need no email account: without `SMTP_HOST`, the reset link is printed in the terminal where the server runs.
+
+## Setting up push notifications
+
+Push lets Tutok tell you "Daily goal reached" even when the app is closed. It needs no outside account: the browser's own push service (run by Google, Apple or Mozilla) delivers the message.
+
+1. On your computer, run `npm run vapid`. It prints a public key, a private key and a subject line.
+2. Add `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT` to your host's environment settings and redeploy. Keep the private key secret.
+3. Open the site, go to the Timer tab, switch on "Notify me when I reach my daily goal", then press "Send a test notification".
+
+Notes:
+- It needs HTTPS and the installed or built app (the service worker). On iPhone, the site must be added to the Home Screen first (iOS 16.4 or newer).
+- Each device opts in on its own. A person can have up to 10 devices.
+- The server checks every 20 seconds for running timers that crossed their daily goal, and sends one notification per day. Free hosts that put the server to sleep when nobody visits it cannot do this while asleep, so a notification may come late or not at all. A host that stays awake is more reliable.
+- If you change the keys later, everyone has to switch notifications on again.
 
 ## After it is live
 

@@ -38,6 +38,14 @@ export const config = {
       }
     : null,
   mailFrom: process.env.MAIL_FROM || "Tutok <no-reply@localhost>",
+  // Push notifications (optional). Generate keys with: npm run vapid
+  push: process.env.VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY
+    ? {
+        publicKey: process.env.VAPID_PUBLIC_KEY,
+        privateKey: process.env.VAPID_PRIVATE_KEY,
+        subject: process.env.VAPID_SUBJECT || process.env.APP_URL || "mailto:admin@localhost",
+      }
+    : null,
   // The built React app. Served by Express only in production.
   clientDist: isProd ? path.resolve(here, "../../client/dist") : null,
 };

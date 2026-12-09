@@ -14,9 +14,11 @@ import { friendsRouter } from "./routes/friends.js";
 import { groupsRouter } from "./routes/groups.js";
 import { statsRouter } from "./routes/stats.js";
 import { createMailer } from "./lib/mailer.js";
+import { createPush } from "./lib/push.js";
+import { pushRouter } from "./routes/push.js";
 
 // Builds the Express app. The pool and config are passed in so tests can use their own.
-export function createApp({ pool, config, mailer = createMailer(config) }) {
+export function createApp({ pool, config, mailer = createMailer(config), push = createPush(config) }) {
   const app = express();
   app.disable("x-powered-by");
   if (config.trustProxy) app.set("trust proxy", config.trustProxy);
@@ -35,7 +37,7 @@ export function createApp({ pool, config, mailer = createMailer(config) }) {
   app.use(express.json({ limit: "10kb" }));
   app.use(cookieParser());
 
-  const ctx = { pool, config, mailer };
+  const ctx = { pool, config, mailer, push };
   const auth = requireAuth(config);
 
   app.get("/api/health", (_req, res) => res.json({ ok: true }));
@@ -47,6 +49,7 @@ export function createApp({ pool, config, mailer = createMailer(config) }) {
   app.use("/api/friends", auth, friendsRouter(ctx));
   app.use("/api/groups", auth, groupsRouter(ctx));
   app.use("/api/stats", auth, statsRouter(ctx));
+  app.use("/api/push", auth, pushRouter(ctx));
   app.use("/api", (_req, _res, next) => next(new HttpError(404, "Not found")));
 
   // In production, serve the built React app and fall back to index.html for any other page.
