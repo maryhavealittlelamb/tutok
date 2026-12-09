@@ -3,6 +3,7 @@ import Dashboard from "./Dashboard.jsx";
 import FriendsPage from "./FriendsPage.jsx";
 import GroupsPage from "./GroupsPage.jsx";
 import StatsPage from "./StatsPage.jsx";
+import AccountPage from "./AccountPage.jsx";
 
 const TABS = [
   ["timer", "Timer"],
@@ -13,7 +14,7 @@ const TABS = [
 
 const fromHash = () => {
   const h = window.location.hash.replace("#", "");
-  return TABS.some(([key]) => key === h) ? h : "timer";
+  return TABS.some(([key]) => key === h) || h === "account" ? h : "timer";
 };
 
 // The logged-in app: a top bar with tabs, and the page for the selected tab.
@@ -64,8 +65,11 @@ export default function Shell({ user, onUserChange, onLogout }) {
               Install app
             </button>
           )}
+          <button className="link" type="button" onClick={() => go("account")} aria-current={tab === "account" ? "page" : undefined}>
+            {user.username}
+          </button>
           <button className="link" type="button" onClick={onLogout}>
-            {user.username} · Log out
+            Log out
           </button>
         </span>
       </header>
@@ -84,6 +88,7 @@ export default function Shell({ user, onUserChange, onLogout }) {
       {tab === "friends" && <FriendsPage />}
       {tab === "groups" && <GroupsPage />}
       {tab === "stats" && <StatsPage user={user} />}
+      {tab === "account" && <AccountPage user={user} onUserChange={onUserChange} />}
     </div>
   );
 }

@@ -4,6 +4,7 @@ export const toUser = (r) => ({
   id: r.id,
   username: r.username,
   dailyGoalMinutes: r.daily_goal_minutes,
+  email: r.email ?? null,
 });
 
 export const toSubject = (r) => ({

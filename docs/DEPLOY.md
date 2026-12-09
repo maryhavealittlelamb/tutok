@@ -13,6 +13,12 @@ Use HTTPS. The login cookie is marked `Secure` in production, and browsers only 
 | `DATABASE_URL` | yes | Your PostgreSQL connection string. |
 | `DATABASE_SSL` | sometimes | `true` if your database host requires an encrypted connection (many external databases do). It encrypts the connection but does not check the server certificate. Use `verify` to check it as well. |
 | `TRUST_PROXY` | behind a proxy | Set to `1` when a reverse proxy sits in front of the server, so rate limiting sees each visitor's real address. |
+| `APP_URL` | for email | The public address of your site, for example `https://tutok.onrender.com`, with no slash at the end. Reset links are built from it. The server refuses to start in production if `SMTP_HOST` is set without it. |
+| `SMTP_HOST` | for email | Your email provider's SMTP server. Without it, password reset is switched off in production (and the "Forgot your password?" link is hidden). |
+| `SMTP_PORT` | no | Usually `587` (the default) or `465`. |
+| `SMTP_SECURE` | no | `true` only for port 465. |
+| `SMTP_USER`, `SMTP_PASS` | usually | Your SMTP login. Many providers want an app password or API key here, not your normal password. |
+| `MAIL_FROM` | no | The sender shown on emails, for example `Tutok <no-reply@yourdomain.com>`. Many providers only allow addresses you have verified with them. |
 | `PORT` | no | Most hosts set this for you. Defaults to 4000. |
 
 The server creates or updates the database tables every time it starts, so there is no separate migration step.
@@ -62,6 +68,19 @@ NODE_ENV=production JWT_SECRET=... DATABASE_URL=... npm start
 ```
 
 Keep it running with a process manager such as systemd or PM2.
+
+## Setting up password reset email
+
+Tutok sends reset links through any SMTP provider, so you are not tied to one company. Brevo, Resend, Mailgun, SendGrid, Gmail (with an app password) and your school or hosting email all work. Check the provider's current free allowance, because those change.
+
+1. Create an account with a provider and find its SMTP settings (host, port, username, password or API key).
+2. Verify the sender address or domain the provider asks for, then use it in `MAIL_FROM`.
+3. Add `APP_URL`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` and `MAIL_FROM` to your host's environment settings and redeploy.
+4. Open your site, create an account with your own email, log out, press "Forgot your password?" and check that the email arrives (look in spam too).
+
+Notes: the link works once and expires after 1 hour. Only a hash of the link is stored. A person can request a reset for an account at most once a minute, and each address is limited to a few requests per hour. Existing logins on other devices stay signed in until they expire (7 days). Accounts without an email cannot be recovered by this feature.
+
+While developing on your own computer you need no email account: without `SMTP_HOST`, the reset link is printed in the terminal where the server runs.
 
 ## After it is live
 

@@ -249,3 +249,11 @@ button.small { padding: 7px 14px; font-size: 0.9rem; }
 .table-scroll tbody th { font-weight: 500; }
 
 @media (prefers-reduced-motion: reduce) { .dot { animation: none !important; } .fill { transition: none; } }
+
+/* v0.5: password reset and account settings */
+.notice { margin: 0; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); }
+.auth form .link { align-self: flex-start; }
+.account-form { display: flex; flex-direction: column; gap: 14px; max-width: 28rem; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
+.account-form h3 { margin: 0; font-size: 1rem; }
+.account-form .go { align-self: flex-start; }
+.top-actions .link[aria-current="page"] { color: var(--fg); font-weight: 600; }

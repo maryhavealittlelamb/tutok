@@ -79,3 +79,17 @@ create table if not exists group_members (
   primary key (group_id, user_id)
 );
 create index if not exists group_members_user_idx on group_members (user_id);
+
+-- v0.5: optional email (used only for password reset) and one-time reset links.
+alter table users add column if not exists email text;
+create unique index if not exists users_email_lower_idx on users (lower(email)) where email is not null;
+
+-- Only a hash of each reset token is stored, so a copy of the database can't be used to reset accounts.
+create table if not exists password_resets (
+  id serial primary key,
+  user_id integer not null references users(id) on delete cascade,
+  token_hash text not null unique,
+  expires_at timestamptz not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists password_resets_user_idx on password_resets (user_id);

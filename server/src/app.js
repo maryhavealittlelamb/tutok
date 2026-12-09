@@ -13,9 +13,10 @@ import { sessionsRouter } from "./routes/sessions.js";
 import { friendsRouter } from "./routes/friends.js";
 import { groupsRouter } from "./routes/groups.js";
 import { statsRouter } from "./routes/stats.js";
+import { createMailer } from "./lib/mailer.js";
 
 // Builds the Express app. The pool and config are passed in so tests can use their own.
-export function createApp({ pool, config }) {
+export function createApp({ pool, config, mailer = createMailer(config) }) {
   const app = express();
   app.disable("x-powered-by");
   if (config.trustProxy) app.set("trust proxy", config.trustProxy);
@@ -34,7 +35,7 @@ export function createApp({ pool, config }) {
   app.use(express.json({ limit: "10kb" }));
   app.use(cookieParser());
 
-  const ctx = { pool, config };
+  const ctx = { pool, config, mailer };
   const auth = requireAuth(config);
 
   app.get("/api/health", (_req, res) => res.json({ ok: true }));

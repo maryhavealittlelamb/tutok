@@ -7,6 +7,10 @@ dotenv.config({ path: path.resolve(here, "../../.env") });
 
 const isProd = process.env.NODE_ENV === "production";
 
+if (isProd && process.env.SMTP_HOST && !process.env.APP_URL) {
+  throw new Error("APP_URL must be set when SMTP_HOST is set, for example https://tutok.example.com");
+}
+
 if (isProd && !process.env.JWT_SECRET) {
   throw new Error("JWT_SECRET must be set in production. See .env.example.");
 }
@@ -21,6 +25,19 @@ export const config = {
   tokenDays: 7,
   rateLimit: true,
   trustProxy: process.env.TRUST_PROXY ? Number(process.env.TRUST_PROXY) || true : false,
+  // Where reset links point. Required in production when email is set up (links must not depend on the request's Host header).
+  appUrl: (process.env.APP_URL || "http://localhost:5173").replace(/\/+$/, ""),
+  // Email for password reset. Without SMTP_HOST, links are printed in the server console (development only).
+  smtp: process.env.SMTP_HOST
+    ? {
+        host: process.env.SMTP_HOST,
+        port: Number(process.env.SMTP_PORT) || 587,
+        secure: process.env.SMTP_SECURE === "true", // true for port 465
+        user: process.env.SMTP_USER || undefined,
+        pass: process.env.SMTP_PASS || undefined,
+      }
+    : null,
+  mailFrom: process.env.MAIL_FROM || "Tutok <no-reply@localhost>",
   // The built React app. Served by Express only in production.
   clientDist: isProd ? path.resolve(here, "../../client/dist") : null,
 };

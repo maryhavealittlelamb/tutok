@@ -17,6 +17,7 @@ A study timer for students. Pick a subject, press start, and Tutok keeps track o
 - Study groups: create one, share the invite code, and compete inside the group
 - The timer keeps running on the server, so closing the tab, locking your phone or switching devices never loses time
 - Stats tab: a study streak (a day counts at 10 minutes or more), a chart of the last 7, 30 or 90 days with your goal line, totals, best day, and time per subject, with a table view of the same numbers
+- Password reset by email: add an optional email to your account, and get a one-time link that lasts 1 hour if you forget your password
 - Rename subjects (your history follows the new name) and get a new invite code for a group if the old one leaks
 - Installable app (PWA): add it to your home screen, and it opens offline with a clear "can't reach Tutok" screen
 - Optional notification when you reach your daily goal (this device only, see notes below)
@@ -27,7 +28,7 @@ A study timer for students. Pick a subject, press start, and Tutok keeps track o
 | Part | Tools |
 | --- | --- |
 | Client | React 18, Vite |
-| Server | Node.js 20+, Express 5, `pg`, zod, bcryptjs, jsonwebtoken, helmet |
+| Server | Node.js 20+, Express 5, `pg`, zod, bcryptjs, jsonwebtoken, helmet, nodemailer |
 | Database | PostgreSQL 16 |
 | Tests | Node's built-in test runner and supertest |
 
@@ -96,7 +97,7 @@ tutok/
 ├── client/                 React app (Vite)
 │   └── src/
 │       ├── components/     Shell (tabs), Dashboard, SubjectPicker, GoalSection, Stats, SessionLog,
-│       │                   StatsPage, BarChart, NotifyToggle, FriendsPage, GroupsPage, Leaderboard, AuthForm
+│       │                   AccountPage, ResetForm, StatsPage, BarChart, NotifyToggle, FriendsPage, GroupsPage, Leaderboard, AuthForm
 │       ├── notify.js       goal notification helpers
 │       ├── api.js          fetch wrapper for the API
 │       ├── hooks.js        leaderboard loading and refreshing
@@ -108,10 +109,10 @@ tutok/
 │   ├── scripts/migrate.js  applies schema.sql
 │   ├── src/
 │   │   ├── routes/         auth, me, subjects, timer, sessions, friends, groups, stats
-│   │   ├── lib/            validation helpers, leaderboard ranking
+│   │   ├── lib/            validation helpers, leaderboard ranking, mailer
 │   │   ├── middleware/     login check
 │   │   └── app.js          builds the Express app
-│   └── test/               API tests (accounts, timer, friends, groups, leaderboards, stats)
+│   └── test/               API tests (accounts, timer, friends, groups, leaderboards, stats, password reset)
 ├── Dockerfile, render.yaml  deployment (see docs/DEPLOY.md)
 ├── docs/DEPLOY.md          step-by-step deployment guide
 ├── prototype/              the original single-file version (v0.1)
@@ -125,10 +126,14 @@ All routes except register, login and health need a login cookie. Errors look li
 
 | Method | Route | Purpose |
 | --- | --- | --- |
-| POST | `/api/auth/register` | Create an account `{ username, password }` |
+| POST | `/api/auth/register` | Create an account `{ username, password, email? }` |
 | POST | `/api/auth/login` | Log in |
 | POST | `/api/auth/logout` | Log out |
 | GET / PATCH | `/api/me` | Read the profile / change `dailyGoalMinutes` |
+| PUT | `/api/me/email` | Set or remove your recovery email `{ email, password }` (needs your password) |
+| GET | `/api/auth/options` | Whether password reset is available on this server |
+| POST | `/api/auth/forgot` | Email a reset link `{ email }` (always answers the same way) |
+| POST | `/api/auth/reset` | Choose a new password with a link's token `{ token, password }` |
 | GET / POST | `/api/subjects` | List / create `{ name, color }` |
 | PATCH / DELETE | `/api/subjects/:id` | Rename or recolor (also updates your history) / delete |
 | GET | `/api/timer` | The open session, or `null` |
@@ -179,7 +184,7 @@ In short: set `NODE_ENV=production`, a long random `JWT_SECRET` and `DATABASE_UR
 - [x] **v0.2** React + Express + PostgreSQL with accounts
 - [x] **v0.3** Friends, daily and weekly leaderboards, study groups
 - [x] **v0.4** Statistics and streak, rename subjects, rotate invite codes, installable app, deploy files
-- [ ] Password reset by email
+- [x] **v0.5** Password reset by email (push notifications are next)
 - [ ] Push notifications that work while the app is closed
 
 ## Security notes
@@ -187,7 +192,9 @@ In short: set `NODE_ENV=production`, a long random `JWT_SECRET` and `DATABASE_UR
 - Passwords are hashed with bcrypt and are never returned by the API.
 - The login token is stored in an httpOnly, SameSite=Lax cookie, and login and sign-up are rate limited.
 - All database queries are parameterized.
-- There is no password reset yet. Keep your password safe.
+- Password reset links are random, single use, expire after 1 hour and are stored only as a hash. The form answers the same way whether or not an email has an account, and it is rate limited. The link sits in the URL fragment (`#reset=...`), so it is never sent to the server as part of a page request.
+- Changing your recovery email needs your password, because whoever controls that email can reset your account.
+- A reset does not sign out your other devices; their logins expire after 7 days. Accounts with no email cannot be recovered.
 
 ## License
 
