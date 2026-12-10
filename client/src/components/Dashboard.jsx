@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../api.js";
-import { clock, dayStart } from "../format.js";
+import { awayText, clock, dayStart } from "../format.js";
+import { useFocusWatch, useLeaveGuard } from "../focus.js";
 import { notificationsSupported, notifyGoalReached, readNotifyPref } from "../notify.js";
+import FocusSection from "./FocusSection.jsx";
 import GoalSection from "./GoalSection.jsx";
 import NotifyToggle from "./NotifyToggle.jsx";
 import SessionLog from "./SessionLog.jsx";
@@ -18,6 +20,7 @@ export default function Dashboard({ user, onUserChange, onLogout }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [now, setNow] = useState(() => Date.now());
+  const [awayNotice, setAwayNotice] = useState(null); // what happened while you were away, shown once
 
   const active = timer !== null;
   const running = Boolean(timer?.runningSince);
@@ -80,6 +83,20 @@ export default function Dashboard({ user, onUserChange, onLogout }) {
     document.title = running ? `${clock(elapsed)} · Tutok` : active ? `Paused ${clock(elapsed)} · Tutok` : "Tutok";
   }, [running, active, elapsed]);
 
+  // ----- focus mode -----
+  // The watch stays on while a session is open, even if the server pauses it while you are away,
+  // so that coming back still reports what happened.
+  useFocusWatch(user.focusMode && active, (res) => {
+    applyTimer(res);
+    if (res.away) setAwayNotice(res.away);
+    refresh(); // other things may have changed while you were gone; this also settles any overlapping refresh
+  });
+  useLeaveGuard(user.focusMode && running);
+  async function saveFocus(patch) {
+    const res = await api.patch("/me", patch);
+    onUserChange(res.user);
+  }
+
   // ----- timer actions -----
   async function act(fn) {
     setError("");
@@ -98,7 +115,11 @@ export default function Dashboard({ user, onUserChange, onLogout }) {
   const effectiveId = subjects.some((s) => s.id === selectedId) ? selectedId : (subjects[0]?.id ?? null);
   const picked = subjects.find((s) => s.id === effectiveId) || null;
 
-  const start = () => act(async () => applyTimer(await api.post("/timer/start", { subjectId: effectiveId })));
+  const start = () =>
+    act(async () => {
+      setAwayNotice(null);
+      applyTimer(await api.post("/timer/start", { subjectId: effectiveId }));
+    });
   const pause = () => act(async () => applyTimer(await api.post("/timer/pause")));
   const finish = () =>
     act(async () => {
@@ -194,6 +215,27 @@ export default function Dashboard({ user, onUserChange, onLogout }) {
         </p>
       )}
 
+      {awayNotice && (
+        <div className="notice away-notice" role="status">
+          <p>
+            You were away for <strong>{awayText(awayNotice.ms)}</strong>.{" "}
+            {awayNotice.autoPaused
+              ? `Your timer paused after ${awayNotice.pauseSeconds} seconds away. Resume when you're ready.`
+              : "That counts as one time leaving."}
+          </p>
+          <div className="away-actions">
+            {awayNotice.autoPaused && (
+              <button className="go" type="button" disabled={busy} onClick={start}>
+                Resume
+              </button>
+            )}
+            <button className="link" type="button" onClick={() => setAwayNotice(null)}>
+              Dismiss
+            </button>
+          </div>
+        </div>
+      )}
+
       <section className="clock" aria-label="Timer">
         <span className="status">
           <span className="dot" />
@@ -225,11 +267,19 @@ export default function Dashboard({ user, onUserChange, onLogout }) {
           )}
         </div>
         <p className="hint">{hint}</p>
+        {active && user.focusMode && (
+          <p className="focus-line">
+            {timer.leaves === 0
+              ? "Focus mode: no breaks from Tutok this session."
+              : `Focus mode: left Tutok ${timer.leaves} ${timer.leaves === 1 ? "time" : "times"}, ${awayText(timer.awayMs)} away.`}
+          </p>
+        )}
       </section>
 
       <div className="goal-block">
         <GoalSection totalMs={totalMs} goalMinutes={user.dailyGoalMinutes} onSave={saveGoal} />
         {notificationsSupported() && <NotifyToggle enabled={notifyOn} onChange={setNotifyOn} />}
+        <FocusSection user={user} onSave={saveFocus} />
       </div>
       <Stats totalMs={totalMs} count={sessions.length + (active ? 1 : 0)} longestMs={longestMs} perSubject={perSubject} />
       <SessionLog sessions={sessions} onRemove={removeSession} />

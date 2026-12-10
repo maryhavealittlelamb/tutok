@@ -14,6 +14,14 @@ export function short(ms) {
   return m % 60 ? `${h}h ${pad(m % 60)}m` : `${h}h`;
 }
 
+// 8000 -> "8s", 130000 -> "2m 10s", 3725000 -> "1h 02m"
+export function awayText(ms) {
+  const s = Math.round(ms / 1000);
+  if (s < 60) return `${s}s`;
+  if (s < 3600) return s % 60 ? `${Math.floor(s / 60)}m ${s % 60}s` : `${Math.floor(s / 60)}m`;
+  return short(ms);
+}
+
 export function timeOfDay(iso) {
   return new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 }

@@ -56,7 +56,7 @@ export function statsRouter({ pool }) {
     }
 
     const localDay = "(started_at at time zone $2)::date";
-    const [daily, subjects, qualifying] = await Promise.all([
+    const [daily, subjects, qualifying, focus] = await Promise.all([
       pool.query(
         `select ${localDay}::text as day, sum(duration_ms)::float8 as total_ms, count(*)::int as n
          from sessions where user_id = $1 and ${localDay} > $3::date - $4::int
@@ -74,6 +74,11 @@ export function statsRouter({ pool }) {
         `select ${localDay}::text as day from sessions where user_id = $1
          group by 1 having sum(duration_ms) >= $3 order by 1`,
         [req.userId, tz, STREAK_MIN_MS],
+      ),
+      pool.query(
+        `select coalesce(sum(leaves), 0)::int as leaves, coalesce(sum(away_ms), 0)::float8 as away_ms
+         from sessions where user_id = $1 and ${localDay} > $3::date - $4::int`,
+        [req.userId, tz, today, days],
       ),
     ]);
 
@@ -103,6 +108,8 @@ export function statsRouter({ pool }) {
         activeDays: series.filter((d) => d.totalMs > 0).length,
         averagePerDayMs: Math.round(totalMs / days),
         bestDay: best ? { date: best.date, totalMs: best.totalMs } : null,
+        leaves: focus.rows[0].leaves,
+        awayMs: Math.round(focus.rows[0].away_ms),
       },
       streak: { ...streak, minMinutes: STREAK_MIN_MS / 60000, todayMs, todayCounts: todayMs >= STREAK_MIN_MS },
     });

@@ -98,6 +98,10 @@ Notes:
 - The server checks every 20 seconds for running timers that crossed their daily goal, and sends one notification per day. Free hosts that put the server to sleep when nobody visits it cannot do this while asleep, so a notification may come late or not at all. A host that stays awake is more reliable.
 - If you change the keys later, everyone has to switch notifications on again.
 
+## Focus mode needs a server that stays awake
+
+Focus mode pauses timers from a check that runs inside the server every 15 seconds. On a host that sleeps when idle, a timer whose owner left may keep running until someone opens the app again. The pause is still dated correctly when the person returns, but friends may see them as "studying" in the meantime.
+
 ## After it is live
 
 - **Install it on your phone.** On Android with Chrome, open the site and use the **Install app** button in Tutok, or the browser menu. On iPhone, open it in Safari, tap Share, then **Add to Home Screen**.

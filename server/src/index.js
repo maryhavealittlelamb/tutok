@@ -3,6 +3,7 @@ import { createPool } from "./db.js";
 import { createApp } from "./app.js";
 import { createPush } from "./lib/push.js";
 import { startGoalNotifier } from "./lib/goalNotifier.js";
+import { startFocusSweeper } from "./lib/focus.js";
 
 const pool = createPool(config.databaseUrl, config.databaseSsl);
 
@@ -17,6 +18,7 @@ try {
 const push = createPush(config);
 const app = createApp({ pool, config, push });
 startGoalNotifier({ pool, push });
+startFocusSweeper({ pool });
 const server = app.listen(config.port, () => {
   console.log(`Tutok server listening on http://localhost:${config.port}`);
 });

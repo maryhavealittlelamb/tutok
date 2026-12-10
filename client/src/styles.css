@@ -259,3 +259,19 @@ button.small { padding: 7px 14px; font-size: 0.9rem; }
 .top-actions .link[aria-current="page"] { color: var(--fg); font-weight: 600; }
 .notify .notify-hint { min-height: 0; font-size: 0.82rem; margin: 2px 0 0 28px; }
 .notify .link { margin-left: 28px; }
+
+/* v0.7: focus mode */
+.focus-settings { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.focus-switch { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 0.9rem; cursor: pointer; }
+.focus-switch input { width: 18px; height: 18px; accent-color: var(--accent); }
+.focus-options { display: flex; flex-direction: column; gap: 6px; margin-left: 28px; }
+.focus-options label { font-size: 0.85rem; color: var(--muted); }
+.focus-options select { align-self: flex-start; padding: 8px 12px; font: inherit; background: var(--surface); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; }
+.focus-options .hint { font-size: 0.82rem; min-height: 0; }
+.focus-line { margin: 0; color: var(--muted); font-size: 0.85rem; text-align: center; }
+.away-notice { display: flex; flex-direction: column; gap: 10px; }
+.away-notice p { margin: 0; }
+.away-actions { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.away-actions .go { min-width: 0; padding: 10px 22px; font-size: 1rem; }
+li .focus-note { grid-column: 1 / -1; padding-left: 18px; color: var(--muted); font-size: 0.82rem; }
+.focus-total { margin-top: -6px; }

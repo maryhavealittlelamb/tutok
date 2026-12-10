@@ -5,6 +5,8 @@ export const toUser = (r) => ({
   username: r.username,
   dailyGoalMinutes: r.daily_goal_minutes,
   email: r.email ?? null,
+  focusMode: r.focus_mode,
+  focusPauseSeconds: r.focus_pause_seconds,
 });
 
 export const toSubject = (r) => ({
@@ -22,6 +24,8 @@ export const toSession = (r) =>
     startedAt: r.started_at.toISOString(),
     endedAt: r.ended_at.toISOString(),
     durationMs: r.duration_ms,
+    leaves: r.leaves,
+    awayMs: r.away_ms,
   };
 
 export const toTimer = (r) =>
@@ -32,4 +36,6 @@ export const toTimer = (r) =>
     sessionStart: r.session_start.toISOString(),
     runningSince: r.running_since ? r.running_since.toISOString() : null,
     accumulatedMs: r.accumulated_ms,
+    leaves: r.leaves,
+    awayMs: r.away_ms,
   };

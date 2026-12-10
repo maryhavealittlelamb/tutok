@@ -1,5 +1,5 @@
 import { colorVar } from "../colors.js";
-import { short, timeOfDay } from "../format.js";
+import { awayText, short, timeOfDay } from "../format.js";
 
 export default function SessionLog({ sessions, onRemove }) {
   return (
@@ -19,6 +19,11 @@ export default function SessionLog({ sessions, onRemove }) {
               <span className="range">
                 {timeOfDay(s.startedAt)} to {timeOfDay(s.endedAt)}
               </span>
+              {s.leaves > 0 && (
+                <span className="focus-note">
+                  Left Tutok {s.leaves} {s.leaves === 1 ? "time" : "times"}, {awayText(s.awayMs)} away
+                </span>
+              )}
               <button className="link remove" type="button" aria-label={`Remove ${s.subjectName} session at ${timeOfDay(s.startedAt)}`} onClick={() => onRemove(s.id)}>
                 Remove
               </button>

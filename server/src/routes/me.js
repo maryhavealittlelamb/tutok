@@ -4,14 +4,24 @@ import { HttpError, parse } from "../lib/http.js";
 import bcrypt from "bcryptjs";
 import { emailField } from "./auth.js";
 import { toUser } from "../lib/serialize.js";
+import { PAUSE_CHOICES } from "../lib/focus.js";
 
-const updateSchema = z.object({
-  dailyGoalMinutes: z
-    .number()
-    .int("Goal must be a whole number of minutes")
-    .min(30, "Goal must be at least 30 minutes")
-    .max(960, "Goal can't be more than 16 hours"),
-});
+const updateSchema = z
+  .object({
+    dailyGoalMinutes: z
+      .number()
+      .int("Goal must be a whole number of minutes")
+      .min(30, "Goal must be at least 30 minutes")
+      .max(960, "Goal can't be more than 16 hours")
+      .optional(),
+    focusMode: z.boolean().optional(),
+    focusPauseSeconds: z
+      .number()
+      .int()
+      .refine((n) => PAUSE_CHOICES.includes(n), "Choose one of the listed times")
+      .optional(),
+  })
+  .refine((v) => Object.keys(v).length > 0, "Nothing to change");
 
 const emailSchema = z.object({
   email: emailField, // leave empty to remove it
@@ -28,10 +38,14 @@ export function meRouter({ pool }) {
   });
 
   router.patch("/", async (req, res) => {
-    const { dailyGoalMinutes } = parse(updateSchema, req.body);
+    const { dailyGoalMinutes, focusMode, focusPauseSeconds } = parse(updateSchema, req.body);
+    // coalesce keeps a setting as it is when the request doesn't mention it.
     const { rows } = await pool.query(
-      "update users set daily_goal_minutes = $1 where id = $2 returning *",
-      [dailyGoalMinutes, req.userId],
+      `update users set daily_goal_minutes = coalesce($1, daily_goal_minutes),
+                        focus_mode = coalesce($2, focus_mode),
+                        focus_pause_seconds = coalesce($3, focus_pause_seconds)
+       where id = $4 returning *`,
+      [dailyGoalMinutes ?? null, focusMode ?? null, focusPauseSeconds ?? null, req.userId],
     );
     res.json({ user: toUser(rows[0]) });
   });

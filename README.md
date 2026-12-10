@@ -18,6 +18,7 @@ A study timer for students. Pick a subject, press start, and Tutok keeps track o
 - The timer keeps running on the server, so closing the tab, locking your phone or switching devices never loses time
 - Stats tab: a study streak (a day counts at 10 minutes or more), a chart of the last 7, 30 or 90 days with your goal line, totals, best day, and time per subject, with a table view of the same numbers
 - Password reset by email: add an optional email to your account, and get a one-time link that lasts 1 hour if you forget your password
+- Focus mode (optional): Tutok notices when you leave the tab or window while the timer runs, counts it, adds up the time away, and can pause your timer after a limit you choose (15 seconds to 5 minutes). Your session log and Stats show how often you left
 - Rename subjects (your history follows the new name) and get a new invite code for a group if the old one leaks
 - Installable app (PWA): add it to your home screen, and it opens offline with a clear "can't reach Tutok" screen
 - Optional notification when you reach your daily goal. With push set up on the server it arrives even when the app is closed; otherwise only while Tutok is open
@@ -97,9 +98,10 @@ tutok/
 ├── client/                 React app (Vite)
 │   └── src/
 │       ├── components/     Shell (tabs), Dashboard, SubjectPicker, GoalSection, Stats, SessionLog,
-│       │                   AccountPage, ResetForm, StatsPage, BarChart, NotifyToggle, FriendsPage, GroupsPage, Leaderboard, AuthForm
+│       │                   AccountPage, ResetForm, FocusSection, StatsPage, BarChart, NotifyToggle, FriendsPage, GroupsPage, Leaderboard, AuthForm
 │       ├── notify.js       in-page goal notification
 │       ├── push.js         push subscription helpers
+│       ├── focus.js        focus mode: leave and return detection
 │       ├── api.js          fetch wrapper for the API
 │       ├── hooks.js        leaderboard loading and refreshing
 │       ├── colors.js       subject color palette helpers
@@ -110,10 +112,10 @@ tutok/
 │   ├── scripts/migrate.js  applies schema.sql
 │   ├── src/
 │   │   ├── routes/         auth, me, subjects, timer, sessions, friends, groups, stats, push
-│   │   ├── lib/            validation helpers, leaderboard ranking, mailer, push, goal notifier
+│   │   ├── lib/            validation helpers, leaderboard ranking, mailer, push, goal notifier, focus
 │   │   ├── middleware/     login check
 │   │   └── app.js          builds the Express app
-│   └── test/               API tests (accounts, timer, friends, groups, leaderboards, stats, password reset, push)
+│   └── test/               API tests (accounts, timer, friends, groups, leaderboards, stats, password reset, push, focus mode)
 ├── Dockerfile, render.yaml  deployment (see docs/DEPLOY.md)
 ├── docs/DEPLOY.md          step-by-step deployment guide
 ├── prototype/              the original single-file version (v0.1)
@@ -130,7 +132,7 @@ All routes except register, login and health need a login cookie. Errors look li
 | POST | `/api/auth/register` | Create an account `{ username, password, email? }` |
 | POST | `/api/auth/login` | Log in |
 | POST | `/api/auth/logout` | Log out |
-| GET / PATCH | `/api/me` | Read the profile / change `dailyGoalMinutes` |
+| GET / PATCH | `/api/me` | Read the profile / change `dailyGoalMinutes`, `focusMode`, `focusPauseSeconds` |
 | PUT | `/api/me/email` | Set or remove your recovery email `{ email, password }` (needs your password) |
 | GET | `/api/auth/options` | Whether password reset is available on this server |
 | POST | `/api/auth/forgot` | Email a reset link `{ email }` (always answers the same way) |
@@ -140,7 +142,9 @@ All routes except register, login and health need a login cookie. Errors look li
 | GET | `/api/timer` | The open session, or `null` |
 | POST | `/api/timer/start` | Start `{ subjectId }`, or resume a paused session |
 | POST | `/api/timer/pause` | Pause |
-| POST | `/api/timer/finish` | End the session and save it |
+| POST | `/api/timer/finish` | End the session and save it (with its leaves and time away) |
+| POST | `/api/timer/leave` | Focus mode: report that you left Tutok while the timer runs |
+| POST | `/api/timer/return` | Focus mode: report that you are back; counts the leave and may pause the timer |
 | GET | `/api/sessions?from=&to=` | Sessions that started in an ISO date-time range |
 | DELETE | `/api/sessions/:id` | Remove a session |
 | GET | `/api/stats?days=&tz=` | Daily totals, time per subject, totals and streak for the last 1 to 366 days |
@@ -177,6 +181,18 @@ Tutok ships with a `Dockerfile` and a `render.yaml` blueprint, and `docs/DEPLOY.
 
 In short: set `NODE_ENV=production`, a long random `JWT_SECRET` and `DATABASE_URL` (add `DATABASE_SSL=true` if your host requires it, and `TRUST_PROXY=1` behind a proxy), run `npm run db:migrate`, then `npm start`. Express serves the API and the built client from one port. Use HTTPS: the login cookie is `Secure` in production, and the app can only be installed over HTTPS.
 
+## Focus mode
+
+A website cannot lock you into a tab: browsers never allow that. Focus mode does what a page can do honestly.
+
+- Turn it on under the daily goal on the Timer tab. It is off by default and is saved to your account.
+- While the timer runs, Tutok notices when the tab is hidden or the window loses focus. Trips shorter than 3 seconds are ignored.
+- Each trip counts as one "leave" and its length is added to your time away. You see a short message when you return, a running count under the timer, a note on each session in your log, and totals on the Stats tab.
+- Optionally the timer pauses after you have been away for 15 seconds to 5 minutes. The server does this, so it works even if you close the browser or your phone sleeps. The pause is dated to the moment the limit ran out, so being away never earns extra study time. Time inside the limit still counts as studying.
+- While a focus session runs, the browser asks before you close or reload the tab.
+- What it cannot do: block other apps or tabs, detect what you did while away, or notice a second window next to this one if Tutok keeps focus. Phone browsers may freeze a page in the background; the server still pauses the timer correctly, but exact leave counts depend on the browser reporting the change.
+- Only you see your leaves and time away. Friends and groups still see only your total time and status, but a paused timer shows as "paused" for them.
+
 ## Install and notifications
 
 - On Android and desktop Chrome or Edge, use the **Install app** button in Tutok or the browser menu. On iPhone, open Tutok in Safari and choose Share, then Add to Home Screen.
@@ -193,6 +209,7 @@ In short: set `NODE_ENV=production`, a long random `JWT_SECRET` and `DATABASE_UR
 - [x] **v0.4** Statistics and streak, rename subjects, rotate invite codes, installable app, deploy files
 - [x] **v0.5** Password reset by email
 - [x] **v0.6** Push notifications that work while the app is closed
+- [x] **v0.7** Focus mode
 
 ## Security notes
 

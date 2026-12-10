@@ -113,3 +113,14 @@ create table if not exists push_goal_sent (
   day date not null,
   primary key (user_id, day)
 );
+
+-- v0.7: focus mode. It counts how often you leave Tutok while the timer runs, and can pause the timer for you.
+alter table users add column if not exists focus_mode boolean not null default false;
+alter table users add column if not exists focus_pause_seconds integer not null default 30
+  check (focus_pause_seconds between 0 and 600);
+-- left_at is set while the browser tab is hidden or unfocused during a running timer.
+alter table timers add column if not exists left_at timestamptz;
+alter table timers add column if not exists leaves integer not null default 0;
+alter table timers add column if not exists away_ms integer not null default 0;
+alter table sessions add column if not exists leaves integer not null default 0;
+alter table sessions add column if not exists away_ms integer not null default 0;

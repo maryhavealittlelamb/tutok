@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { api } from "../api.js";
 import { colorVar } from "../colors.js";
-import { short } from "../format.js";
+import { awayText, short } from "../format.js";
 import BarChart from "./BarChart.jsx";
 
 const RANGES = [
@@ -106,6 +106,11 @@ export default function StatsPage({ user }) {
           <small>{totals.sessions} {totals.sessions === 1 ? "session" : "sessions"}</small>
         </div>
       </dl>
+      {totals.leaves > 0 && (
+        <p className="hint focus-total">
+          Focus mode: you left Tutok {totals.leaves} {totals.leaves === 1 ? "time" : "times"} in these {days} days, {awayText(totals.awayMs)} away in total.
+        </p>
+      )}
 
       <section className="panel" aria-label="Time per day">
         <h2>Time per day</h2>
