@@ -1,11 +1,6 @@
-# Render Blueprint: creates the web service and the PostgreSQL database together.
-# In Render: New > Blueprint > pick this repository. Plans and limits change, so check Render's pricing page.
-databases:
-  - name: tutok-db
-    databaseName: tutok
-    user: tutok
-    plan: free
-
+# Render Blueprint: creates the web service. The database lives elsewhere (for example Neon, see docs/DEPLOY.md),
+# because Render's free databases expire after 30 days. In Render: New > Blueprint > pick this repository.
+# Plans and limits change, so check Render's and your database host's pricing pages.
 services:
   - type: web
     name: tutok
@@ -39,7 +34,8 @@ services:
         sync: false
       - key: VAPID_SUBJECT
         sync: false
+      # Paste the connection string from your database host (Neon, Supabase, ...) when Render asks.
       - key: DATABASE_URL
-        fromDatabase:
-          name: tutok-db
-          property: connectionString
+        sync: false
+      - key: DATABASE_SSL
+        value: "true"

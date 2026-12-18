@@ -25,21 +25,37 @@ Use HTTPS. The login cookie is marked `Secure` in production, and browsers only 
 
 The server creates or updates the database tables every time it starts, so there is no separate migration step.
 
-## Option A: Render (one blueprint file)
+## Option A: Render for the app, Neon for the database (free, always online)
 
-The repository includes `render.yaml`, which creates the web service and the database together.
+This setup lets other people use Tutok any time, without your computer or Docker running. The repository includes `render.yaml` for the web service. The database is separate because Render's free PostgreSQL expires 30 days after you create it, and an expired one is deleted after a grace period.
 
-1. Push the project to a GitHub repository.
+**1. Create the database (Neon)**
+1. Sign up at [neon.com](https://neon.com) and create a project. Pick the region closest to your users (Singapore is closest to the Philippines when it is offered).
+2. In the project's dashboard, open **Connect**, and copy the connection string. It looks like `postgresql://user:password@ep-something.region.aws.neon.tech/neondb?sslmode=require`.
+3. Keep it secret. It is the password to all your data.
+
+**2. Create the tables**
+On your computer, in the Tutok folder, put the connection string in `.env`:
+```
+DATABASE_URL=postgresql://...your Neon string...
+DATABASE_SSL=true
+```
+Then run `npm run db:migrate`. It should print "Database is up to date." Do the same again whenever a new version adds database changes.
+
+**3. Create the web service (Render)**
+1. Push the project to GitHub.
 2. On [render.com](https://render.com), choose **New > Blueprint** and select your repository.
-3. Render reads `render.yaml`, shows the web service and the database, and asks you to confirm. It generates `JWT_SECRET` for you and connects `DATABASE_URL` automatically.
-4. When the first deploy finishes, open the address Render gives you, create an account and start studying.
-
-Things to know about the free plans (check Render's pricing page, because plans and limits change):
-
-- Free web services go to sleep when nobody uses them, so the first visit after a while can take about a minute.
-- Free databases have a limited lifetime and size. Back up anything you care about (see below) or choose a paid database for real use.
+3. Render asks for the values marked in `render.yaml`. Paste your Neon string into `DATABASE_URL`. `JWT_SECRET` is generated for you. The email and push values can stay empty for now.
+4. When the deploy finishes, open the address Render gives you, create an account and start studying.
+5. Add `APP_URL` (your Render address, with no slash at the end) in the service's Environment settings if you later set up password reset email.
 
 Every push to the branch you deployed redeploys the app.
+
+**Limits of the free plans** (checked on 15 December 2026, and they change, so look at both pricing pages before you rely on them):
+- Render free web services go to sleep after 15 minutes without visits, and waking takes about a minute. The first visitor after a quiet period waits. Free services also get 750 instance hours a month and may be restarted at any time.
+- While the app sleeps, the server-side checks cannot run: push notifications for reaching the daily goal can come late or not at all, and focus mode's automatic pause waits until someone opens the app. Everything still works while it is awake.
+- Neon's free plan gives 1 GB of storage per project, and its database pauses after 5 minutes without use and wakes on the next request, which adds a short delay. Neon's page does not say whether free projects expire, so read their plans page.
+- To keep the app always awake, use a paid instance on Render or another host.
 
 ## Option B: any host that runs Docker
 
