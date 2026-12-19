@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.10: Planner
+- New Planner tab: a month calendar (weeks start on Monday). Dots on each day show its tasks, colored by subject.
+- Tap a day to see its tasks, add one (what to study, optional subject, optional start time), tick it off or remove it.
+- Today's tasks also show on the timer page. The play button picks the task's subject for the timer.
+- Database change: a new `tasks` table. Run `npm run db:migrate` once.
+
 ## v0.9: Profile and themes
 - Profile picture: pick one of 12 icons on one of 8 colors, or keep your initials. Shows in the top bar, friends list, group members and leaderboards.
 - Themes: System, Light or Dark, plus six accent colors (Tutok teal, Ocean blue, Grape violet, Sakura rose, Sunset amber, Graphite).

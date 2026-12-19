@@ -12,6 +12,7 @@ import { timerRouter } from "./routes/timer.js";
 import { sessionsRouter } from "./routes/sessions.js";
 import { friendsRouter } from "./routes/friends.js";
 import { groupsRouter } from "./routes/groups.js";
+import { tasksRouter } from "./routes/tasks.js";
 import { statsRouter } from "./routes/stats.js";
 import { createMailer } from "./lib/mailer.js";
 import { createPush } from "./lib/push.js";
@@ -48,6 +49,7 @@ export function createApp({ pool, config, mailer = createMailer(config), push = 
   app.use("/api/sessions", auth, sessionsRouter(ctx));
   app.use("/api/friends", auth, friendsRouter(ctx));
   app.use("/api/groups", auth, groupsRouter(ctx));
+  app.use("/api/tasks", auth, tasksRouter(ctx));
   app.use("/api/stats", auth, statsRouter(ctx));
   app.use("/api/push", auth, pushRouter(ctx));
   app.use("/api", (_req, _res, next) => next(new HttpError(404, "Not found")));

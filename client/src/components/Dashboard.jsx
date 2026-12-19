@@ -6,6 +6,7 @@ import { useFocusWatch, useLeaveGuard } from "../focus.js";
 import { notificationsSupported, notifyGoalReached, readNotifyPref } from "../notify.js";
 import FocusSection from "./FocusSection.jsx";
 import GoalSection from "./GoalSection.jsx";
+import TodayTasks from "./TodayTasks.jsx";
 import Icon from "./Icon.jsx";
 import NotifyToggle from "./NotifyToggle.jsx";
 import SessionLog from "./SessionLog.jsx";
@@ -307,6 +308,8 @@ export default function Dashboard({ user, onUserChange, onLogout }) {
           </p>
         )}
       </section>
+
+      <TodayTasks subjects={subjects} canPick={!active} onPick={setSelectedId} />
 
       <div className="goal-block card">
         <GoalSection totalMs={totalMs} goalMinutes={user.dailyGoalMinutes} onSave={saveGoal} />

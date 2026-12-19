@@ -130,3 +130,16 @@ alter table users add column if not exists avatar_icon text;
 alter table users add column if not exists avatar_color text not null default 'c0';
 alter table users add column if not exists theme_mode text not null default 'system';
 alter table users add column if not exists theme_accent text not null default 'tutok';
+
+-- v0.10: planner. A task belongs to one day (a plain date, no time zone) and can have a subject and a start time.
+create table if not exists tasks (
+  id serial primary key,
+  user_id integer not null references users(id) on delete cascade,
+  day date not null,
+  title text not null check (char_length(title) between 1 and 120),
+  subject_id integer references subjects(id) on delete set null,
+  start_time time,
+  done boolean not null default false,
+  created_at timestamptz not null default now()
+);
+create index if not exists tasks_user_day on tasks (user_id, day);

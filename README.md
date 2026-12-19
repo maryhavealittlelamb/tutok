@@ -10,6 +10,8 @@ The free host puts the app to sleep when nobody uses it, so the first visit can 
 
 ## What's new
 
+**v0.10: Planner.** A month calendar with study tasks per day (subject and optional time). Tick them off, and see today's tasks on the timer page.
+
 **v0.9: Profile and themes.** Pick an avatar (icon and color, or initials) and a theme: light, dark or system, with six accent colors. Friends see your avatar.
 
 **v0.8: New look.** A show-password button, a new sign-in screen, a clock ring that wears each subject's color, and icon buttons throughout.

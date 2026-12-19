@@ -3,12 +3,14 @@ import Dashboard from "./Dashboard.jsx";
 import FriendsPage from "./FriendsPage.jsx";
 import GroupsPage from "./GroupsPage.jsx";
 import StatsPage from "./StatsPage.jsx";
+import PlannerPage from "./PlannerPage.jsx";
 import AccountPage from "./AccountPage.jsx";
 import Icon, { Logo } from "./Icon.jsx";
 import Avatar from "./Avatar.jsx";
 
 const TABS = [
   ["timer", "Timer", "timer"],
+  ["planner", "Planner", "calendar"],
   ["friends", "Friends", "users"],
   ["groups", "Groups", "groups"],
   ["stats", "Stats", "chart"],
@@ -94,6 +96,7 @@ export default function Shell({ user, onUserChange, onLogout }) {
       <div hidden={tab !== "timer"}>
         <Dashboard user={user} onUserChange={onUserChange} onLogout={onLogout} />
       </div>
+      {tab === "planner" && <PlannerPage />}
       {tab === "friends" && <FriendsPage />}
       {tab === "groups" && <GroupsPage />}
       {tab === "stats" && <StatsPage user={user} />}
