@@ -80,6 +80,11 @@ All routes except register, login and health need a login cookie. Errors look li
 | POST | `/api/auth/logout` | Log out |
 | GET / PATCH | `/api/me` | Read the profile / change `dailyGoalMinutes`, `focusMode`, `focusPauseSeconds`, `avatarIcon` (or null for initials), `avatarColor`, `themeMode`, `themeAccent` |
 | PUT | `/api/me/email` | Set or remove your recovery email `{ email, password }` (needs your password) |
+| GET | `/api/feedback?sort=top\|new` | The ideas board, and whether you are the admin |
+| POST | `/api/feedback` | Post `{ category: idea\|bug\|other, body }` (5 a day) |
+| POST / DELETE | `/api/feedback/:id/vote` | Vote / remove your vote |
+| PATCH | `/api/feedback/:id` | Admin only: `{ status, hidden }` |
+| DELETE | `/api/feedback/:id` | Delete your own post (admin: any post) |
 | GET | `/api/notifications` | Your newest 30 notifications and the unread count |
 | POST | `/api/notifications/read` | Mark all as read |
 | DELETE | `/api/notifications` | Clear all |

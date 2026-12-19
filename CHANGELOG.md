@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.12: Ideas board
+- New feedback page (speech bubble in the top bar). Post an idea, a problem or something else (3 to 500 characters, up to 5 a day).
+- Vote for ideas you'd use. Sort by Most wanted or Newest. Your own post starts with your vote, and you can delete it.
+- Admin: set `ADMIN_USERNAME` on the server to your username. That account can mark ideas Open, Planned, Done or Not planned, hide posts, and delete any post.
+- Top-bar buttons are icon-only on phones so five fit.
+- Database change: new `feedback` and `feedback_votes` tables (created automatically on start, or run `npm run db:migrate`).
+
 ## v0.11: Notifications
 - A bell in the top bar. A red number counts what you haven't seen; open it for the list and it marks everything as read.
 - You are notified when someone sends you a friend request, accepts yours, or joins a group you own.

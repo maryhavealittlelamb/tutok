@@ -10,6 +10,8 @@ The free host puts the app to sleep when nobody uses it, so the first visit can 
 
 ## What's new
 
+**v0.12: Ideas board.** Post ideas or problems and vote for the ones you want. The admin account marks ideas Planned or Done.
+
 **v0.11: Notifications.** A bell in the top bar with a list of friend requests, accepted requests and people joining your groups. Also sent as push messages if you turned push on.
 
 **v0.10: Planner.** A month calendar with study tasks per day (subject and optional time). Tick them off, and see today's tasks on the timer page.

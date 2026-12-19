@@ -46,6 +46,8 @@ export const config = {
         subject: process.env.VAPID_SUBJECT || process.env.APP_URL || "mailto:admin@localhost",
       }
     : null,
+  // The one account that can set an idea's status and hide posts on the feedback board.
+  adminUsername: (process.env.ADMIN_USERNAME || "").trim().toLowerCase(),
   // The built React app. Served by Express only in production.
   clientDist: isProd ? path.resolve(here, "../../client/dist") : null,
 };

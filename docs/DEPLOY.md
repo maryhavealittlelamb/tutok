@@ -21,6 +21,7 @@ Use HTTPS. The login cookie is marked `Secure` in production, and browsers only 
 | `MAIL_FROM` | no | The sender shown on emails, for example `Tutok <no-reply@yourdomain.com>`. Many providers only allow addresses you have verified with them. |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | for push | Keys for notifications that work while the app is closed. Create them with `npm run vapid`. Without them, notifications only work while Tutok is open. |
 | `VAPID_SUBJECT` | for push | A contact for the push services, written as `mailto:you@example.com` or your site's address. |
+| `ADMIN_USERNAME` | for the Ideas board | Your own Tutok username (lowercase). That account can set an idea's status and hide posts. Without it, nobody is admin. |
 | `PORT` | no | Most hosts set this for you. Defaults to 4000. |
 
 The server creates or updates the database tables every time it starts, so there is no separate migration step.

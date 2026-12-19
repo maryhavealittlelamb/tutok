@@ -156,3 +156,20 @@ create table if not exists notifications (
   read_at timestamptz
 );
 create index if not exists notifications_user on notifications (user_id, id desc);
+
+-- v0.12: feedback board. People post ideas, bugs and other notes and vote on each other's.
+create table if not exists feedback (
+  id serial primary key,
+  user_id integer not null references users(id) on delete cascade,
+  category text not null default 'idea' check (category in ('idea', 'bug', 'other')),
+  body text not null check (char_length(body) between 3 and 500),
+  status text not null default 'open' check (status in ('open', 'planned', 'done', 'declined')),
+  hidden boolean not null default false,
+  created_at timestamptz not null default now()
+);
+create table if not exists feedback_votes (
+  feedback_id integer not null references feedback(id) on delete cascade,
+  user_id integer not null references users(id) on delete cascade,
+  primary key (feedback_id, user_id)
+);
+create index if not exists feedback_created on feedback (created_at desc);

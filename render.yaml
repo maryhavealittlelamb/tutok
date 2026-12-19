@@ -14,6 +14,9 @@ services:
         value: "1"
       - key: JWT_SECRET
         generateValue: true
+      # Your own username: lets you set statuses and hide posts on the Ideas board. Fill it in on Render's dashboard.
+      - key: ADMIN_USERNAME
+        sync: false
       # Password reset email (optional). Fill these in on Render's dashboard after the first deploy.
       - key: APP_URL
         sync: false

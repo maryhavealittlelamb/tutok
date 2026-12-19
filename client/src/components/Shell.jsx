@@ -4,6 +4,7 @@ import FriendsPage from "./FriendsPage.jsx";
 import GroupsPage from "./GroupsPage.jsx";
 import StatsPage from "./StatsPage.jsx";
 import PlannerPage from "./PlannerPage.jsx";
+import FeedbackPage from "./FeedbackPage.jsx";
 import AccountPage from "./AccountPage.jsx";
 import Icon, { Logo } from "./Icon.jsx";
 import NotificationBell from "./NotificationBell.jsx";
@@ -19,7 +20,7 @@ const TABS = [
 
 const fromHash = () => {
   const h = window.location.hash.replace("#", "");
-  return TABS.some(([key]) => key === h) || h === "account" ? h : "timer";
+  return TABS.some(([key]) => key === h) || h === "account" || h === "feedback" ? h : "timer";
 };
 
 // The logged-in app: a top bar with tabs, and the page for the selected tab.
@@ -75,11 +76,14 @@ export default function Shell({ user, onUserChange, onLogout }) {
             </button>
           )}
           <NotificationBell onGo={go} />
+          <button className="tbtn" type="button" onClick={() => go("feedback")} aria-current={tab === "feedback" ? "page" : undefined} aria-label="Ideas and feedback" title="Ideas and feedback">
+            <Icon name="message" size={16} />
+          </button>
           <button className="tbtn" type="button" onClick={() => go("account")} aria-current={tab === "account" ? "page" : undefined} aria-label={`Account: ${user.username}`}>
             <Avatar avatar={user.avatar} name={user.username} size={22} />
             <span className="tbtn-text tbtn-user">{user.username}</span>
           </button>
-          <button className="tbtn" type="button" onClick={onLogout}>
+          <button className="tbtn" type="button" onClick={onLogout} aria-label="Log out">
             <Icon name="log-out" size={16} />
             <span className="tbtn-text">Log out</span>
           </button>
@@ -102,6 +106,7 @@ export default function Shell({ user, onUserChange, onLogout }) {
       {tab === "friends" && <FriendsPage />}
       {tab === "groups" && <GroupsPage />}
       {tab === "stats" && <StatsPage user={user} />}
+      {tab === "feedback" && <FeedbackPage />}
       {tab === "account" && <AccountPage user={user} onUserChange={onUserChange} />}
     </div>
   );
