@@ -25,7 +25,7 @@ export function friendsRouter({ pool, config }) {
   // Your friends, plus requests waiting for you and requests you sent.
   router.get("/", async (req, res) => {
     const { rows } = await pool.query(
-      `select f.id as request_id, f.status, f.requester_id, u.id as other_id, u.username
+      `select f.id as request_id, f.status, f.requester_id, u.id as other_id, u.username, u.avatar_icon, u.avatar_color
        from friendships f
        join users u on u.id = case when f.requester_id = $1 then f.addressee_id else f.requester_id end
        where f.requester_id = $1 or f.addressee_id = $1
@@ -36,7 +36,7 @@ export function friendsRouter({ pool, config }) {
     const incoming = [];
     const outgoing = [];
     for (const r of rows) {
-      const person = { id: r.other_id, username: r.username };
+      const person = { id: r.other_id, username: r.username, avatar: { icon: r.avatar_icon ?? null, color: r.avatar_color ?? "c0" } };
       if (r.status === "accepted") friends.push(person);
       else if (r.requester_id === req.userId) outgoing.push({ requestId: r.request_id, ...person });
       else incoming.push({ requestId: r.request_id, ...person });
@@ -57,14 +57,14 @@ export function friendsRouter({ pool, config }) {
   // Sends a friend request by username. If that person already asked you, you become friends right away.
   router.post("/requests", requestLimiter, async (req, res) => {
     const { username } = parse(requestSchema, req.body);
-    const found = await pool.query("select id, username from users where lower(username) = lower($1)", [username]);
+    const found = await pool.query("select id, username, avatar_icon, avatar_color from users where lower(username) = lower($1)", [username]);
     const other = found.rows[0];
     if (!other) throw new HttpError(404, "No one has that username");
     if (other.id === req.userId) throw new HttpError(400, "That's your own username");
 
     const existing = await pool.query(`select * from friendships where ${PAIR}`, [req.userId, other.id]);
     const row = existing.rows[0];
-    const person = { id: other.id, username: other.username };
+    const person = { id: other.id, username: other.username, avatar: { icon: other.avatar_icon ?? null, color: other.avatar_color ?? "c0" } };
     if (row) {
       if (row.status === "accepted") throw new HttpError(409, `You and ${other.username} are already friends`);
       if (row.requester_id === req.userId) throw new HttpError(409, `You already sent ${other.username} a request`);

@@ -1,3 +1,4 @@
+import Avatar from "./Avatar.jsx";
 import Icon from "./Icon.jsx";
 import { useCallback, useEffect, useState } from "react";
 import { api } from "../api.js";
@@ -209,7 +210,8 @@ function GroupDetail({ id, onBack }) {
         <ul className="people">
           {members.map((m) => (
             <li key={m.id}>
-              <span className="t">
+              <span className="t who-row">
+                <Avatar avatar={m.avatar} name={m.username} size={28} />
                 {m.username}
                 {m.isOwner && <span className="badge">owner</span>}
               </span>

@@ -1,3 +1,4 @@
+import Avatar from "./Avatar.jsx";
 import { short } from "../format.js";
 
 const STATUS_TEXT = { studying: "Studying now", paused: "On a break", idle: "" };
@@ -30,6 +31,7 @@ export default function Leaderboard({ rows, error, emptyText }) {
             {r.rank}
           </span>
           <span className="board-name">
+            <Avatar avatar={r.avatar} name={r.username} size={26} />
             <span className="t">{r.username}</span>
             {r.isMe && <span className="badge">you</span>}
             {STATUS_TEXT[r.status] && (

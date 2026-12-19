@@ -10,6 +10,8 @@ The free host puts the app to sleep when nobody uses it, so the first visit can 
 
 ## What's new
 
+**v0.9: Profile and themes.** Pick an avatar (icon and color, or initials) and a theme: light, dark or system, with six accent colors. Friends see your avatar.
+
 **v0.8: New look.** A show-password button, a new sign-in screen, a clock ring that wears each subject's color, and icon buttons throughout.
 
 Earlier versions: focus mode (v0.7), password reset by email (v0.5), push notifications (v0.6), stats and installable app (v0.4), friends and study groups (v0.3). The full list is in [CHANGELOG.md](CHANGELOG.md).

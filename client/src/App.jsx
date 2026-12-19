@@ -3,6 +3,7 @@ import { api } from "./api.js";
 import AuthForm from "./components/AuthForm.jsx";
 import ResetForm from "./components/ResetForm.jsx";
 import Shell from "./components/Shell.jsx";
+import { applyTheme } from "./theme.js";
 
 const resetToken = () => (window.location.hash.match(/^#reset=([0-9a-f]{20,200})$/) || [])[1] || null;
 
@@ -24,6 +25,11 @@ export default function App() {
   }, []);
 
   useEffect(check, [check]);
+
+  // The saved theme of whoever is logged in. (Logged out, the browser's cached theme stays.)
+  useEffect(() => {
+    if (user) applyTheme(user.themeMode, user.themeAccent);
+  }, [user?.themeMode, user?.themeAccent]);
 
   async function logout() {
     try {

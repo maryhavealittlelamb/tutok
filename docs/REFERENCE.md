@@ -78,7 +78,7 @@ All routes except register, login and health need a login cookie. Errors look li
 | POST | `/api/auth/register` | Create an account `{ username, password, email? }` |
 | POST | `/api/auth/login` | Log in |
 | POST | `/api/auth/logout` | Log out |
-| GET / PATCH | `/api/me` | Read the profile / change `dailyGoalMinutes`, `focusMode`, `focusPauseSeconds` |
+| GET / PATCH | `/api/me` | Read the profile / change `dailyGoalMinutes`, `focusMode`, `focusPauseSeconds`, `avatarIcon` (or null for initials), `avatarColor`, `themeMode`, `themeAccent` |
 | PUT | `/api/me/email` | Set or remove your recovery email `{ email, password }` (needs your password) |
 | GET | `/api/auth/options` | Whether password reset is available on this server |
 | POST | `/api/auth/forgot` | Email a reset link `{ email }` (always answers the same way) |

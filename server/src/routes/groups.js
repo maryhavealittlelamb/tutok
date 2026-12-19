@@ -97,13 +97,13 @@ export function groupsRouter({ pool }) {
   router.get("/:id", async (req, res) => {
     const group = await memberGroup(parse(idSchema, req.params.id), req.userId);
     const { rows } = await pool.query(
-      `select u.id, u.username, m.joined_at from group_members m join users u on u.id = m.user_id
+      `select u.id, u.username, u.avatar_icon, u.avatar_color, m.joined_at from group_members m join users u on u.id = m.user_id
        where m.group_id = $1 order by m.joined_at, u.id`,
       [group.id],
     );
     res.json({
       group: toGroup(group, req.userId),
-      members: rows.map((r) => ({ id: r.id, username: r.username, isOwner: r.id === group.owner_id, joinedAt: r.joined_at.toISOString() })),
+      members: rows.map((r) => ({ id: r.id, username: r.username, avatar: { icon: r.avatar_icon ?? null, color: r.avatar_color ?? "c0" }, isOwner: r.id === group.owner_id, joinedAt: r.joined_at.toISOString() })),
     });
   });
 

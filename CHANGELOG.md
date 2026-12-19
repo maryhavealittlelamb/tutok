@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.9: Profile and themes
+- Profile picture: pick one of 12 icons on one of 8 colors, or keep your initials. Shows in the top bar, friends list, group members and leaderboards.
+- Themes: System, Light or Dark, plus six accent colors (Tutok teal, Ocean blue, Grape violet, Sakura rose, Sunset amber, Graphite).
+- Choices save on your account, so they follow you to every device, and are cached so the login screen matches.
+- Database change: four new columns on `users`. Run `npm run db:migrate` once.
+
 ## v0.8: New look
 - Show or hide your password with an eye button on log in, sign up, password reset and the account page.
 - New sign-in screen with a Log in and Create account switch, field icons and a short list of what Tutok does.

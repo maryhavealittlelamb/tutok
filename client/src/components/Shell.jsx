@@ -5,6 +5,7 @@ import GroupsPage from "./GroupsPage.jsx";
 import StatsPage from "./StatsPage.jsx";
 import AccountPage from "./AccountPage.jsx";
 import Icon, { Logo } from "./Icon.jsx";
+import Avatar from "./Avatar.jsx";
 
 const TABS = [
   ["timer", "Timer", "timer"],
@@ -71,7 +72,7 @@ export default function Shell({ user, onUserChange, onLogout }) {
             </button>
           )}
           <button className="tbtn" type="button" onClick={() => go("account")} aria-current={tab === "account" ? "page" : undefined} aria-label={`Account: ${user.username}`}>
-            <Icon name="user" size={16} />
+            <Avatar avatar={user.avatar} name={user.username} size={22} />
             <span className="tbtn-text tbtn-user">{user.username}</span>
           </button>
           <button className="tbtn" type="button" onClick={onLogout}>

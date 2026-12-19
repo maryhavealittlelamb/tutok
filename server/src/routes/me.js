@@ -5,6 +5,7 @@ import bcrypt from "bcryptjs";
 import { emailField } from "./auth.js";
 import { toUser } from "../lib/serialize.js";
 import { PAUSE_CHOICES } from "../lib/focus.js";
+import { AVATAR_ICONS, AVATAR_COLORS, THEME_MODES, THEME_ACCENTS } from "../lib/appearance.js";
 
 const updateSchema = z
   .object({
@@ -20,6 +21,10 @@ const updateSchema = z
       .int()
       .refine((n) => PAUSE_CHOICES.includes(n), "Choose one of the listed times")
       .optional(),
+    avatarIcon: z.enum(AVATAR_ICONS).nullable().optional(), // null goes back to initials
+    avatarColor: z.enum(AVATAR_COLORS).optional(),
+    themeMode: z.enum(THEME_MODES).optional(),
+    themeAccent: z.enum(THEME_ACCENTS).optional(),
   })
   .refine((v) => Object.keys(v).length > 0, "Nothing to change");
 
@@ -38,15 +43,26 @@ export function meRouter({ pool }) {
   });
 
   router.patch("/", async (req, res) => {
-    const { dailyGoalMinutes, focusMode, focusPauseSeconds } = parse(updateSchema, req.body);
-    // coalesce keeps a setting as it is when the request doesn't mention it.
-    const { rows } = await pool.query(
-      `update users set daily_goal_minutes = coalesce($1, daily_goal_minutes),
-                        focus_mode = coalesce($2, focus_mode),
-                        focus_pause_seconds = coalesce($3, focus_pause_seconds)
-       where id = $4 returning *`,
-      [dailyGoalMinutes ?? null, focusMode ?? null, focusPauseSeconds ?? null, req.userId],
-    );
+    const v = parse(updateSchema, req.body);
+    // Each setting is only changed when the request mentions it. avatarIcon can be set to null on purpose.
+    const columns = {
+      daily_goal_minutes: v.dailyGoalMinutes,
+      focus_mode: v.focusMode,
+      focus_pause_seconds: v.focusPauseSeconds,
+      avatar_icon: v.avatarIcon,
+      avatar_color: v.avatarColor,
+      theme_mode: v.themeMode,
+      theme_accent: v.themeAccent,
+    };
+    const sets = [];
+    const values = [];
+    for (const [column, value] of Object.entries(columns)) {
+      if (value === undefined) continue;
+      values.push(value);
+      sets.push(`${column} = $${values.length}`);
+    }
+    values.push(req.userId);
+    const { rows } = await pool.query(`update users set ${sets.join(", ")} where id = $${values.length} returning *`, values);
     res.json({ user: toUser(rows[0]) });
   });
 

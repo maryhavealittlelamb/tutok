@@ -6,7 +6,7 @@
 export async function rankUsers(pool, userIds, { from, to }, meId) {
   if (!userIds.length) return [];
   const { rows } = await pool.query(
-    `select u.id, u.username,
+    `select u.id, u.username, u.avatar_icon, u.avatar_color,
        coalesce((select sum(s.duration_ms) from sessions s
                  where s.user_id = u.id and s.started_at >= $2 and s.started_at < $3), 0)::float8 as finished_ms,
        (case when t.user_id is not null and t.session_start >= $2 and t.session_start < $3
@@ -23,6 +23,7 @@ export async function rankUsers(pool, userIds, { from, to }, meId) {
     .map((r) => ({
       userId: r.id,
       username: r.username,
+      avatar: { icon: r.avatar_icon ?? null, color: r.avatar_color ?? "c0" },
       totalMs: Math.round(r.finished_ms + r.live_ms),
       status: r.status,
       isMe: r.id === meId,

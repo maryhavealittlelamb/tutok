@@ -2,8 +2,9 @@ import { useState } from "react";
 import { api } from "../api.js";
 import Icon from "./Icon.jsx";
 import PasswordInput from "./PasswordInput.jsx";
+import ProfileSettings from "./ProfileSettings.jsx";
 
-// Account settings. For now: the email used to reset a forgotten password.
+// Account settings: profile picture, theme, and the email used to reset a forgotten password.
 export default function AccountPage({ user, onUserChange }) {
   const [email, setEmail] = useState(user.email || "");
   const [password, setPassword] = useState("");
@@ -32,6 +33,7 @@ export default function AccountPage({ user, onUserChange }) {
     <section className="panel account" aria-label="Account">
       <h2>Account</h2>
       <p className="hint">Signed in as <strong>{user.username}</strong>.</p>
+      <ProfileSettings user={user} onUserChange={onUserChange} />
       <form className="account-form" onSubmit={save}>
         <h3>Recovery email</h3>
         <p className="hint">

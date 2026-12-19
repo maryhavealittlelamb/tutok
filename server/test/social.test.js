@@ -148,7 +148,7 @@ test("friends leaderboard: only you and friends, with live status and no private
 
   // Only coarse data is shared.
   const keys = Object.keys(bob).sort();
-  assert.deepEqual(keys, ["isMe", "rank", "status", "totalMs", "userId", "username"]);
+  assert.deepEqual(keys, ["avatar", "isMe", "rank", "status", "totalMs", "userId", "username"]);
   assert.ok(!JSON.stringify(board).includes("Secret subject"));
 
   // Bobby sees the same two people from his side.

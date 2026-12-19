@@ -7,6 +7,9 @@ export const toUser = (r) => ({
   email: r.email ?? null,
   focusMode: r.focus_mode,
   focusPauseSeconds: r.focus_pause_seconds,
+  avatar: { icon: r.avatar_icon ?? null, color: r.avatar_color ?? "c0" },
+  themeMode: r.theme_mode ?? "system",
+  themeAccent: r.theme_accent ?? "tutok",
 });
 
 export const toSubject = (r) => ({

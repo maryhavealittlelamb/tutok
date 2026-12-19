@@ -1,3 +1,4 @@
+import Avatar from "./Avatar.jsx";
 import Icon from "./Icon.jsx";
 import { useCallback, useEffect, useState } from "react";
 import { api } from "../api.js";
@@ -94,7 +95,7 @@ export default function FriendsPage() {
           <ul className="people">
             {incoming.map((p) => (
               <li key={p.requestId}>
-                <span className="t">{p.username}</span>
+                <span className="who-row"><Avatar avatar={p.avatar} name={p.username} size={28} /><span className="t">{p.username}</span></span>
                 <span className="row-actions">
                   <button type="button" className="small primary" onClick={() => run(() => api.post(`/friends/requests/${p.requestId}/accept`))}>
                     <Icon name="check" size={15} /> Accept
@@ -115,7 +116,7 @@ export default function FriendsPage() {
           <ul className="people">
             {outgoing.map((p) => (
               <li key={p.requestId}>
-                <span className="t">{p.username}</span>
+                <span className="who-row"><Avatar avatar={p.avatar} name={p.username} size={28} /><span className="t">{p.username}</span></span>
                 <button type="button" className="chipbtn" onClick={() => run(() => api.del(`/friends/requests/${p.requestId}`))}>
                   <Icon name="x" size={14} /> Cancel
                 </button>
@@ -133,7 +134,7 @@ export default function FriendsPage() {
           <ul className="people">
             {friends.map((p) => (
               <li key={p.id}>
-                <span className="t">{p.username}</span>
+                <span className="who-row"><Avatar avatar={p.avatar} name={p.username} size={28} /><span className="t">{p.username}</span></span>
                 <ConfirmButton ariaLabel={`Remove ${p.username}`} confirmText="Tap again to remove" onConfirm={() => run(() => api.del(`/friends/${p.id}`))}>
                   <Icon name="trash" size={14} /> Remove
                 </ConfirmButton>

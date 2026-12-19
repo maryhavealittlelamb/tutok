@@ -124,3 +124,9 @@ alter table timers add column if not exists leaves integer not null default 0;
 alter table timers add column if not exists away_ms integer not null default 0;
 alter table sessions add column if not exists leaves integer not null default 0;
 alter table sessions add column if not exists away_ms integer not null default 0;
+
+-- v0.9: profile avatar and theme. A null avatar_icon means "show initials".
+alter table users add column if not exists avatar_icon text;
+alter table users add column if not exists avatar_color text not null default 'c0';
+alter table users add column if not exists theme_mode text not null default 'system';
+alter table users add column if not exists theme_accent text not null default 'tutok';
