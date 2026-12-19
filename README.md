@@ -10,6 +10,8 @@ The free host puts the app to sleep when nobody uses it, so the first visit can 
 
 ## What's new
 
+**v0.11: Notifications.** A bell in the top bar with a list of friend requests, accepted requests and people joining your groups. Also sent as push messages if you turned push on.
+
 **v0.10: Planner.** A month calendar with study tasks per day (subject and optional time). Tick them off, and see today's tasks on the timer page.
 
 **v0.9: Profile and themes.** Pick an avatar (icon and color, or initials) and a theme: light, dark or system, with six accent colors. Friends see your avatar.

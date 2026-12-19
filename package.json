@@ -1,6 +1,6 @@
 {
   "name": "tutok",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "private": true,
   "description": "A study timer with subjects, daily goals, friends and study groups. Built with React, Express and PostgreSQL.",
   "license": "MIT",

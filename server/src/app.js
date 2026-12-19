@@ -12,6 +12,7 @@ import { timerRouter } from "./routes/timer.js";
 import { sessionsRouter } from "./routes/sessions.js";
 import { friendsRouter } from "./routes/friends.js";
 import { groupsRouter } from "./routes/groups.js";
+import { notificationsRouter } from "./routes/notifications.js";
 import { tasksRouter } from "./routes/tasks.js";
 import { statsRouter } from "./routes/stats.js";
 import { createMailer } from "./lib/mailer.js";
@@ -49,6 +50,7 @@ export function createApp({ pool, config, mailer = createMailer(config), push = 
   app.use("/api/sessions", auth, sessionsRouter(ctx));
   app.use("/api/friends", auth, friendsRouter(ctx));
   app.use("/api/groups", auth, groupsRouter(ctx));
+  app.use("/api/notifications", auth, notificationsRouter(ctx));
   app.use("/api/tasks", auth, tasksRouter(ctx));
   app.use("/api/stats", auth, statsRouter(ctx));
   app.use("/api/push", auth, pushRouter(ctx));

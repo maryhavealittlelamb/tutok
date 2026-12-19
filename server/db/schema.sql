@@ -143,3 +143,16 @@ create table if not exists tasks (
   created_at timestamptz not null default now()
 );
 create index if not exists tasks_user_day on tasks (user_id, day);
+
+-- v0.11: notifications (the bell). actor is who did it; group_name is kept as it was when it happened.
+create table if not exists notifications (
+  id serial primary key,
+  user_id integer not null references users(id) on delete cascade,
+  type text not null check (type in ('friend_request', 'friend_accepted', 'group_joined')),
+  actor_id integer references users(id) on delete cascade,
+  group_id integer references study_groups(id) on delete set null,
+  group_name text,
+  created_at timestamptz not null default now(),
+  read_at timestamptz
+);
+create index if not exists notifications_user on notifications (user_id, id desc);

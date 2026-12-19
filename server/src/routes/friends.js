@@ -4,6 +4,7 @@ import { z } from "zod";
 import { HttpError, parse } from "../lib/http.js";
 import { rankUsers } from "../lib/leaderboard.js";
 import { parseRange } from "../lib/range.js";
+import { notify } from "../lib/notify.js";
 
 const requestSchema = z.object({ username: z.string().trim().min(1, "Enter your friend's username").max(50) });
 const idSchema = z.coerce.number().int().positive();
@@ -19,7 +20,7 @@ export async function friendIdsOf(pool, userId) {
   return rows.map((r) => r.id);
 }
 
-export function friendsRouter({ pool, config }) {
+export function friendsRouter({ pool, config, push }) {
   const router = Router();
 
   // Your friends, plus requests waiting for you and requests you sent.
@@ -69,6 +70,8 @@ export function friendsRouter({ pool, config }) {
       if (row.status === "accepted") throw new HttpError(409, `You and ${other.username} are already friends`);
       if (row.requester_id === req.userId) throw new HttpError(409, `You already sent ${other.username} a request`);
       await pool.query("update friendships set status = 'accepted' where id = $1", [row.id]);
+      await pool.query("update notifications set read_at = now() where user_id = $1 and type = 'friend_request' and actor_id = $2 and read_at is null", [req.userId, other.id]);
+      await notify({ pool, push }, { userId: other.id, type: "friend_accepted", actorId: req.userId });
       return res.json({ status: "accepted", user: person });
     }
     try {
@@ -77,27 +80,33 @@ export function friendsRouter({ pool, config }) {
       if (err.code === "23505") throw new HttpError(409, "A request already exists between you two");
       throw err;
     }
+    await notify({ pool, push }, { userId: other.id, type: "friend_request", actorId: req.userId });
     res.status(201).json({ status: "pending", user: person });
   });
 
   router.post("/requests/:id/accept", async (req, res) => {
     const id = parse(idSchema, req.params.id);
-    const { rowCount } = await pool.query(
-      "update friendships set status = 'accepted' where id = $1 and addressee_id = $2 and status = 'pending'",
+    const { rows } = await pool.query(
+      "update friendships set status = 'accepted' where id = $1 and addressee_id = $2 and status = 'pending' returning requester_id",
       [id, req.userId],
     );
-    if (!rowCount) throw new HttpError(404, "Request not found");
+    if (!rows[0]) throw new HttpError(404, "Request not found");
+    const from = rows[0].requester_id;
+    await pool.query("update notifications set read_at = now() where user_id = $1 and type = 'friend_request' and actor_id = $2 and read_at is null", [req.userId, from]);
+    await notify({ pool, push }, { userId: from, type: "friend_accepted", actorId: req.userId });
     res.status(204).end();
   });
 
   // Declines a request you received, or cancels one you sent.
   router.delete("/requests/:id", async (req, res) => {
     const id = parse(idSchema, req.params.id);
-    const { rowCount } = await pool.query(
-      "delete from friendships where id = $1 and status = 'pending' and (requester_id = $2 or addressee_id = $2)",
+    const { rows } = await pool.query(
+      "delete from friendships where id = $1 and status = 'pending' and (requester_id = $2 or addressee_id = $2) returning requester_id, addressee_id",
       [id, req.userId],
     );
-    if (!rowCount) throw new HttpError(404, "Request not found");
+    if (!rows[0]) throw new HttpError(404, "Request not found");
+    // A cancelled or declined request no longer needs a bell entry.
+    await pool.query("delete from notifications where user_id = $1 and type = 'friend_request' and actor_id = $2", [rows[0].addressee_id, rows[0].requester_id]);
     res.status(204).end();
   });
 

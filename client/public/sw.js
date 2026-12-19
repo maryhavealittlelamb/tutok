@@ -62,7 +62,11 @@ self.addEventListener("notificationclick", (event) => {
   event.notification.close();
   const url = (event.notification.data && event.notification.data.url) || "/";
   event.waitUntil(
-    self.clients.matchAll({ type: "window" }).then((list) => (list.length ? list[0].focus() : self.clients.openWindow(url))),
+    self.clients.matchAll({ type: "window" }).then((list) => {
+      if (!list.length) return self.clients.openWindow(url);
+      // Open the page the notification is about (only the #part changes, so nothing reloads).
+      return list[0].focus().then((c) => (c && "navigate" in c ? c.navigate(new URL(url, self.location.origin).href) : c));
+    }),
   );
 });
 

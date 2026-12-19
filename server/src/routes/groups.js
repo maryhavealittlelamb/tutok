@@ -4,6 +4,7 @@ import { z } from "zod";
 import { HttpError, parse } from "../lib/http.js";
 import { rankUsers } from "../lib/leaderboard.js";
 import { parseRange } from "../lib/range.js";
+import { notify } from "../lib/notify.js";
 
 const MAX_OWNED = 10;
 const MAX_MEMBERS = 50;
@@ -27,7 +28,7 @@ const toGroup = (g, userId) => ({
   inviteCode: g.invite_code,
 });
 
-export function groupsRouter({ pool }) {
+export function groupsRouter({ pool, push }) {
   const router = Router();
 
   const groupSql = `select g.*, (select count(*)::int from group_members m where m.group_id = g.id) as member_count
@@ -89,7 +90,10 @@ export function groupsRouter({ pool }) {
       const already = await pool.query("select 1 from group_members where group_id = $1 and user_id = $2", [group.id, req.userId]);
       if (!already.rowCount) throw new HttpError(400, "That group is full");
     }
-    await pool.query("insert into group_members (group_id, user_id) values ($1, $2) on conflict do nothing", [group.id, req.userId]);
+    const joinedNow = await pool.query("insert into group_members (group_id, user_id) values ($1, $2) on conflict do nothing", [group.id, req.userId]);
+    if (joinedNow.rowCount && group.owner_id !== req.userId) {
+      await notify({ pool, push }, { userId: group.owner_id, type: "group_joined", actorId: req.userId, groupId: group.id, groupName: group.name });
+    }
     const fresh = await memberGroup(group.id, req.userId);
     res.json({ group: toGroup(fresh, req.userId) });
   });

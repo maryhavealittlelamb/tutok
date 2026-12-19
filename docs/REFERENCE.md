@@ -80,6 +80,9 @@ All routes except register, login and health need a login cookie. Errors look li
 | POST | `/api/auth/logout` | Log out |
 | GET / PATCH | `/api/me` | Read the profile / change `dailyGoalMinutes`, `focusMode`, `focusPauseSeconds`, `avatarIcon` (or null for initials), `avatarColor`, `themeMode`, `themeAccent` |
 | PUT | `/api/me/email` | Set or remove your recovery email `{ email, password }` (needs your password) |
+| GET | `/api/notifications` | Your newest 30 notifications and the unread count |
+| POST | `/api/notifications/read` | Mark all as read |
+| DELETE | `/api/notifications` | Clear all |
 | GET | `/api/tasks?from=YYYY-MM-DD&to=YYYY-MM-DD` | Your planned tasks in a date range (up to 62 days) |
 | POST | `/api/tasks` | Add a task `{ day, title, subjectId?, time? }` (up to 50 per day) |
 | PATCH | `/api/tasks/:id` | Change `title`, `day`, `time`, `subjectId` (null clears) or `done` |

@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.11: Notifications
+- A bell in the top bar. A red number counts what you haven't seen; open it for the list and it marks everything as read.
+- You are notified when someone sends you a friend request, accepts yours, or joins a group you own.
+- Tap a notification to jump to Friends or Groups. "Clear all" empties the list.
+- If push is set up and turned on, the same messages arrive on your devices when Tutok is closed.
+- A cancelled or declined friend request disappears from the bell.
+- Database change: a new `notifications` table. Run `npm run db:migrate` once.
+
 ## v0.10: Planner
 - New Planner tab: a month calendar (weeks start on Monday). Dots on each day show its tasks, colored by subject.
 - Tap a day to see its tasks, add one (what to study, optional subject, optional start time), tick it off or remove it.

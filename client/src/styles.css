@@ -499,3 +499,21 @@ li .remove { align-self: end; }
   .tabs button { flex-direction: column; gap: 2px; padding: 7px 2px; min-width: 0; }
   .tabs button span { font-size: 0.72rem; }
 }
+
+/* v0.11: notification bell ------------------------------------------------------------------- */
+.topbar { position: relative; }
+.bell-wrap { display: inline-flex; }
+.bell-btn { position: relative; padding: 7px 10px; }
+.bell-badge { position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--danger); color: #fff; font-size: 0.68rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; border: 2px solid var(--bg); box-sizing: content-box; line-height: 1; }
+.bell-panel { position: absolute; top: calc(100% + 8px); right: 0; z-index: 20; width: min(22rem, 100%); max-height: min(70vh, 30rem); overflow-y: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18); padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.bell-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.bell-head h2 { margin: 0; font-size: 1rem; }
+.bell-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.bell-item { width: 100%; display: flex; align-items: center; gap: 10px; text-align: left; border: 0; background: none; color: var(--fg); padding: 9px 8px; border-radius: 10px; }
+.bell-item:hover { background: color-mix(in srgb, var(--accent) 8%, var(--surface)); }
+.bell-item.unread { background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
+.bell-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; font-size: 0.9rem; overflow-wrap: anywhere; }
+.bell-text small { color: var(--muted); font-size: 0.76rem; }
+.bell-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); flex: none; }
+.bell-empty { margin: 4px 2px 6px; color: var(--muted); font-size: 0.9rem; }
+.bell-list, .bell-list li { border: 0; border-radius: 0; background: none; box-shadow: none; padding: 0; margin: 0; }

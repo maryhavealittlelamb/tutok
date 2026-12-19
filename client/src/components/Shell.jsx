@@ -6,6 +6,7 @@ import StatsPage from "./StatsPage.jsx";
 import PlannerPage from "./PlannerPage.jsx";
 import AccountPage from "./AccountPage.jsx";
 import Icon, { Logo } from "./Icon.jsx";
+import NotificationBell from "./NotificationBell.jsx";
 import Avatar from "./Avatar.jsx";
 
 const TABS = [
@@ -73,6 +74,7 @@ export default function Shell({ user, onUserChange, onLogout }) {
               <span className="tbtn-text">Install</span>
             </button>
           )}
+          <NotificationBell onGo={go} />
           <button className="tbtn" type="button" onClick={() => go("account")} aria-current={tab === "account" ? "page" : undefined} aria-label={`Account: ${user.username}`}>
             <Avatar avatar={user.avatar} name={user.username} size={22} />
             <span className="tbtn-text tbtn-user">{user.username}</span>
