@@ -1,3 +1,4 @@
+import Icon from "./Icon.jsx";
 import { useCallback, useEffect, useState } from "react";
 import { api } from "../api.js";
 import { useLeaderboard } from "../hooks.js";
@@ -93,7 +94,9 @@ export default function GroupsPage() {
         <h2>Create a group</h2>
         <form className="inline-form" onSubmit={create}>
           <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Group name, e.g. Finals crew" aria-label="Group name" maxLength={40} autoComplete="off" />
-          <button type="submit">Create</button>
+          <button type="submit">
+            <Icon name="plus" size={16} /> Create
+          </button>
         </form>
       </section>
 
@@ -101,7 +104,9 @@ export default function GroupsPage() {
         <h2>Join with a code</h2>
         <form className="inline-form" onSubmit={join}>
           <input value={code} onChange={(e) => setCode(e.target.value)} placeholder="Invite code" aria-label="Invite code" maxLength={40} autoCapitalize="characters" autoComplete="off" spellCheck="false" />
-          <button type="submit">Join</button>
+          <button type="submit">
+            <Icon name="arrow-right" size={16} /> Join
+          </button>
         </form>
         {error && <p className="error" role="alert">{error}</p>}
       </section>
@@ -154,8 +159,8 @@ function GroupDetail({ id, onBack }) {
   if (!info) {
     return (
       <div className="page">
-        <button type="button" className="link back" onClick={onBack}>
-          ← All groups
+        <button type="button" className="chipbtn back" onClick={onBack}>
+          <Icon name="arrow-left" size={14} /> All groups
         </button>
         {error ? <p className="error" role="alert">{error}</p> : <div className="boot">Loading…</div>}
       </div>
@@ -165,8 +170,8 @@ function GroupDetail({ id, onBack }) {
   const { group, members } = info;
   return (
     <div className="page">
-      <button type="button" className="link back" onClick={onBack}>
-        ← All groups
+      <button type="button" className="chipbtn back" onClick={onBack}>
+        <Icon name="arrow-left" size={14} /> All groups
       </button>
       <div>
         <h2 className="group-title">{group.name}</h2>
@@ -180,13 +185,13 @@ function GroupDetail({ id, onBack }) {
         <div className="code-row">
           <code className="code" aria-label="Invite code">{group.inviteCode}</code>
           <button type="button" className="small" onClick={copyCode}>
-            {copied ? "Copied" : "Copy"}
+            <Icon name={copied ? "check" : "copy"} size={15} /> {copied ? "Copied" : "Copy"}
           </button>
         </div>
         <p className="note">Share this code. Anyone who has it can join.</p>
         {group.isOwner && (
           <ConfirmButton confirmText="Tap again: the old code will stop working" onConfirm={() => run(() => api.post(`/groups/${id}/invite-code`))}>
-            Get a new code
+            <Icon name="refresh" size={14} /> Get a new code
           </ConfirmButton>
         )}
       </section>
@@ -210,7 +215,7 @@ function GroupDetail({ id, onBack }) {
               </span>
               {group.isOwner && !m.isOwner && (
                 <ConfirmButton ariaLabel={`Remove ${m.username} from the group`} confirmText="Tap again to remove" onConfirm={() => run(() => api.del(`/groups/${id}/members/${m.id}`))}>
-                  Remove
+                  <Icon name="trash" size={14} /> Remove
                 </ConfirmButton>
               )}
             </li>
@@ -223,11 +228,11 @@ function GroupDetail({ id, onBack }) {
       <div className="danger-zone">
         {group.isOwner ? (
           <ConfirmButton confirmText="Tap again to delete the group" onConfirm={() => run(() => api.del(`/groups/${id}`), true)}>
-            Delete group
+            <Icon name="trash" size={14} /> Delete group
           </ConfirmButton>
         ) : (
           <ConfirmButton confirmText="Tap again to leave" onConfirm={() => run(() => api.post(`/groups/${id}/leave`), true)}>
-            Leave group
+            <Icon name="log-out" size={14} /> Leave group
           </ConfirmButton>
         )}
       </div>

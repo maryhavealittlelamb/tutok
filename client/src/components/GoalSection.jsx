@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { short } from "../format.js";
+import Icon from "./Icon.jsx";
 
 export default function GoalSection({ totalMs, goalMinutes, onSave }) {
   const [editing, setEditing] = useState(false);
@@ -34,7 +35,9 @@ export default function GoalSection({ totalMs, goalMinutes, onSave }) {
   return (
     <section className="goal" aria-label="Daily goal">
       <div className="goal-top">
-        <h2>Daily goal</h2>
+        <h2>
+          <Icon name="target" size={18} /> Daily goal
+        </h2>
         <span className="nums">
           {short(totalMs)} of {short(goalMs)}
         </span>
@@ -44,8 +47,8 @@ export default function GoalSection({ totalMs, goalMinutes, onSave }) {
       </div>
       <div className="goal-foot">
         <span>{reached ? "Goal reached. Anything more is a bonus." : `${short(goalMs - totalMs)} to go (${pct}%).`}</span>
-        <button className="link" type="button" onClick={open}>
-          Change goal
+        <button className="chipbtn" type="button" onClick={open}>
+          <Icon name="pencil" size={14} /> Change goal
         </button>
       </div>
       {editing && (
@@ -62,7 +65,9 @@ export default function GoalSection({ totalMs, goalMinutes, onSave }) {
             onChange={(e) => setHours(e.target.value)}
             autoFocus
           />
-          <button type="submit">Save</button>
+          <button type="submit">
+            <Icon name="check" size={16} /> Save
+          </button>
           {error && (
             <p className="error" role="alert">
               {error}

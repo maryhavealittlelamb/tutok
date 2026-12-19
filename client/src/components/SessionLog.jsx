@@ -1,10 +1,13 @@
 import { colorVar } from "../colors.js";
 import { awayText, short, timeOfDay } from "../format.js";
+import Icon from "./Icon.jsx";
 
 export default function SessionLog({ sessions, onRemove }) {
   return (
     <section className="log" aria-label="Sessions">
-      <h2>Today's sessions</h2>
+      <h2>
+        <Icon name="list" size={18} /> Today's sessions
+      </h2>
       {sessions.length === 0 ? (
         <div className="empty">No finished sessions yet today. Each time you press Finish, it shows up here.</div>
       ) : (
@@ -24,8 +27,8 @@ export default function SessionLog({ sessions, onRemove }) {
                   Left Tutok {s.leaves} {s.leaves === 1 ? "time" : "times"}, {awayText(s.awayMs)} away
                 </span>
               )}
-              <button className="link remove" type="button" aria-label={`Remove ${s.subjectName} session at ${timeOfDay(s.startedAt)}`} onClick={() => onRemove(s.id)}>
-                Remove
+              <button className="iconbtn remove" type="button" title="Remove this session" aria-label={`Remove ${s.subjectName} session at ${timeOfDay(s.startedAt)}`} onClick={() => onRemove(s.id)}>
+                <Icon name="trash" size={15} />
               </button>
             </li>
           ))}

@@ -1,5 +1,6 @@
 import { colorVar } from "../colors.js";
 import { short } from "../format.js";
+import Icon from "./Icon.jsx";
 
 // Today's three headline numbers, then time per subject as bars.
 export default function Stats({ totalMs, count, longestMs, perSubject }) {
@@ -8,21 +9,29 @@ export default function Stats({ totalMs, count, longestMs, perSubject }) {
     <>
       <dl className="stats" aria-label="Today">
         <div className="stat">
-          <dt>Today</dt>
+          <dt>
+            <Icon name="clock" size={14} /> Today
+          </dt>
           <dd>{short(totalMs)}</dd>
         </div>
         <div className="stat">
-          <dt>Sessions</dt>
+          <dt>
+            <Icon name="list" size={14} /> Sessions
+          </dt>
           <dd>{count}</dd>
         </div>
         <div className="stat">
-          <dt>Longest</dt>
+          <dt>
+            <Icon name="zap" size={14} /> Longest
+          </dt>
           <dd>{short(longestMs)}</dd>
         </div>
       </dl>
 
       <section className="by" aria-label="Time by subject">
-        <h2>By subject today</h2>
+        <h2>
+          <Icon name="chart" size={18} /> By subject today
+        </h2>
         <div>
           {perSubject.length === 0 ? (
             <div className="empty">Nothing tracked yet today. Your time per subject will show up here.</div>

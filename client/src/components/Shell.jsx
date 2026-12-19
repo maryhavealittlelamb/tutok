@@ -4,12 +4,13 @@ import FriendsPage from "./FriendsPage.jsx";
 import GroupsPage from "./GroupsPage.jsx";
 import StatsPage from "./StatsPage.jsx";
 import AccountPage from "./AccountPage.jsx";
+import Icon, { Logo } from "./Icon.jsx";
 
 const TABS = [
-  ["timer", "Timer"],
-  ["friends", "Friends"],
-  ["groups", "Groups"],
-  ["stats", "Stats"],
+  ["timer", "Timer", "timer"],
+  ["friends", "Friends", "users"],
+  ["groups", "Groups", "groups"],
+  ["stats", "Stats", "chart"],
 ];
 
 const fromHash = () => {
@@ -58,26 +59,33 @@ export default function Shell({ user, onUserChange, onLogout }) {
   return (
     <div className="wrap">
       <header className="topbar">
-        <h1 className="brand">Tutok</h1>
+        <h1 className="brand">
+          <Logo size={26} />
+          <span>Tutok</span>
+        </h1>
         <span className="top-actions">
           {installEvent && (
-            <button className="link" type="button" onClick={install}>
-              Install app
+            <button className="tbtn" type="button" onClick={install}>
+              <Icon name="download" size={16} />
+              <span className="tbtn-text">Install</span>
             </button>
           )}
-          <button className="link" type="button" onClick={() => go("account")} aria-current={tab === "account" ? "page" : undefined}>
-            {user.username}
+          <button className="tbtn" type="button" onClick={() => go("account")} aria-current={tab === "account" ? "page" : undefined} aria-label={`Account: ${user.username}`}>
+            <Icon name="user" size={16} />
+            <span className="tbtn-text tbtn-user">{user.username}</span>
           </button>
-          <button className="link" type="button" onClick={onLogout}>
-            Log out
+          <button className="tbtn" type="button" onClick={onLogout}>
+            <Icon name="log-out" size={16} />
+            <span className="tbtn-text">Log out</span>
           </button>
         </span>
       </header>
 
       <nav className="tabs" aria-label="Pages">
-        {TABS.map(([key, label]) => (
+        {TABS.map(([key, label, icon]) => (
           <button key={key} type="button" aria-current={tab === key ? "page" : undefined} onClick={() => go(key)}>
-            {label}
+            <Icon name={icon} size={17} />
+            <span>{label}</span>
           </button>
         ))}
       </nav>

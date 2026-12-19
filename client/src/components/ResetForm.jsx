@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { api } from "../api.js";
+import Icon, { Logo } from "./Icon.jsx";
+import PasswordInput from "./PasswordInput.jsx";
 
 // Opened from the link in the reset email (https://.../#reset=TOKEN). The token stays in the URL fragment,
 // so it is never sent to the server in a page request or written to server logs.
@@ -25,8 +27,12 @@ export default function ResetForm({ token, onDone, onCancel }) {
   }
 
   return (
-    <main className="wrap auth">
-      <div>
+    <main className="auth-page">
+      <div className="auth-card">
+      <div className="auth-brand">
+        <span className="auth-mark">
+          <Logo size={30} />
+        </span>
         <h1 className="brand">Tutok</h1>
         <p className="lead">Choose a new password for your account.</p>
       </div>
@@ -39,22 +45,21 @@ export default function ResetForm({ token, onDone, onCancel }) {
         )}
         <div className="field">
           <label htmlFor="new-password">New password</label>
-          <input id="new-password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" required />
+          <PasswordInput id="new-password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" />
           <small>At least 8 characters.</small>
         </div>
         <div className="field">
           <label htmlFor="new-password-again">Type it again</label>
-          <input id="new-password-again" type="password" value={again} onChange={(e) => setAgain(e.target.value)} autoComplete="new-password" required />
+          <PasswordInput id="new-password-again" value={again} onChange={(e) => setAgain(e.target.value)} autoComplete="new-password" />
         </div>
         <button className="submit" type="submit" disabled={busy}>
-          {busy ? "Please wait…" : "Save password and log in"}
+          <span>{busy ? "Please wait…" : "Save password and log in"}</span>
+        </button>
+        <button className="link" type="button" onClick={onCancel}>
+          <Icon name="arrow-left" size={15} /> Back to log in
         </button>
       </form>
-      <p className="switch">
-        <button className="link" type="button" onClick={onCancel}>
-          Back to log in
-        </button>
-      </p>
+      </div>
     </main>
   );
 }

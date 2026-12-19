@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.8: New look
+- Show or hide your password with an eye button on log in, sign up, password reset and the account page.
+- New sign-in screen with a Log in and Create account switch, field icons and a short list of what Tutok does.
+- The clock is now a ring that fills toward your daily goal. The ring, the digits and the Start button use the color of the subject you are studying.
+- Icon buttons instead of plain text: Log out, Account, Install, Edit, Change goal, Remove and more. Tabs have icons too.
+- Main page cleaned up into cards. Notification and focus mode settings moved into a "Timer settings" group.
+
 ## v0.7: Focus mode
 - Optional. Counts the times you leave the tab or window while the timer runs, and your total time away.
 - Can pause the timer after a limit you choose (15 seconds to 5 minutes), even if you close the browser.

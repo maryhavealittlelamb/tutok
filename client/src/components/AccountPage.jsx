@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { api } from "../api.js";
+import Icon from "./Icon.jsx";
+import PasswordInput from "./PasswordInput.jsx";
 
 // Account settings. For now: the email used to reset a forgotten password.
 export default function AccountPage({ user, onUserChange }) {
@@ -46,10 +48,10 @@ export default function AccountPage({ user, onUserChange }) {
         </div>
         <div className="field">
           <label htmlFor="account-password">Your password</label>
-          <input id="account-password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required />
+          <PasswordInput id="account-password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" />
           <small>We ask for it because this email can reset your password.</small>
         </div>
-        <button className="go" type="submit" disabled={busy}>{busy ? "Saving…" : "Save email"}</button>
+        <button className="go" type="submit" disabled={busy}><Icon name="check" size={18} /> {busy ? "Saving…" : "Save email"}</button>
       </form>
     </section>
   );

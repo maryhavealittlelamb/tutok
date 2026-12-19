@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../api.js";
+import { colorFg, colorVar } from "../colors.js";
 import { awayText, clock, dayStart } from "../format.js";
 import { useFocusWatch, useLeaveGuard } from "../focus.js";
 import { notificationsSupported, notifyGoalReached, readNotifyPref } from "../notify.js";
 import FocusSection from "./FocusSection.jsx";
 import GoalSection from "./GoalSection.jsx";
+import Icon from "./Icon.jsx";
 import NotifyToggle from "./NotifyToggle.jsx";
 import SessionLog from "./SessionLog.jsx";
 import Stats from "./Stats.jsx";
@@ -207,8 +209,15 @@ export default function Dashboard({ user, onUserChange, onLogout }) {
           ? "Pick a subject, or just start."
           : "Add a subject, or just press start.";
 
+  // The clock, ring and main button wear the color of the subject you are studying (or about to study).
+  const subjectColor = active ? timer.subjectColor : picked?.color;
+  const subjectStyle = subjectColor ? { "--subj": colorVar(subjectColor), "--subj-fg": colorFg(subjectColor) } : undefined;
+  const subjectName = active ? timer.subjectName : picked?.name;
+  const goalPct = Math.min(1, totalMs / goalMs);
+  const RING = 2 * Math.PI * 128;
+
   return (
-    <div className={`page ${state}`}>
+    <div className={`page ${state}`} style={subjectStyle}>
       {error && (
         <p className="error" role="alert">
           {error}
@@ -226,7 +235,7 @@ export default function Dashboard({ user, onUserChange, onLogout }) {
           <div className="away-actions">
             {awayNotice.autoPaused && (
               <button className="go" type="button" disabled={busy} onClick={start}>
-                Resume
+                <Icon name="play" size={18} /> Resume
               </button>
             )}
             <button className="link" type="button" onClick={() => setAwayNotice(null)}>
@@ -236,14 +245,35 @@ export default function Dashboard({ user, onUserChange, onLogout }) {
         </div>
       )}
 
-      <section className="clock" aria-label="Timer">
-        <span className="status">
-          <span className="dot" />
-          <span>{running ? "Studying" : active ? "Paused" : "Idle"}</span>
-        </span>
-        <p className="time" role="timer" aria-live="off">
-          {clock(elapsed)}
-        </p>
+      <section className="clock card" aria-label="Timer">
+        <div className="ring">
+          <svg viewBox="0 0 300 300" aria-hidden="true" focusable="false">
+            <circle className="ring-track" cx="150" cy="150" r="128" />
+            <circle
+              className="ring-fill"
+              cx="150"
+              cy="150"
+              r="128"
+              strokeDasharray={RING}
+              strokeDashoffset={RING * (1 - goalPct)}
+              transform="rotate(-90 150 150)"
+            />
+          </svg>
+          <div className="ring-inner">
+            <span className="status">
+              <span className="dot" />
+              <span>{running ? "Studying" : active ? "Paused" : "Idle"}</span>
+            </span>
+            <p className="time" role="timer" aria-live="off">
+              {clock(elapsed)}
+            </p>
+            <span className="ring-sub" title="Progress toward your daily goal">
+              {subjectName ? <span className="sdot" /> : null}
+              <span className="ring-name">{subjectName || "No subject yet"}</span>
+            </span>
+            <span className="ring-goal">{Math.round(goalPct * 100)}% of today's goal</span>
+          </div>
+        </div>
 
         <SubjectPicker
           subjects={subjects}
@@ -258,10 +288,12 @@ export default function Dashboard({ user, onUserChange, onLogout }) {
 
         <div className="actions">
           <button className="go" type="button" disabled={busy} onClick={running ? pause : start}>
+            <Icon name={running ? "pause" : "play"} size={19} />
             {running ? "Pause" : active ? "Resume" : "Start studying"}
           </button>
           {active && (
             <button className="ghost" type="button" disabled={busy} onClick={finish}>
+              <Icon name="check" size={19} />
               Finish
             </button>
           )}
@@ -276,13 +308,21 @@ export default function Dashboard({ user, onUserChange, onLogout }) {
         )}
       </section>
 
-      <div className="goal-block">
+      <div className="goal-block card">
         <GoalSection totalMs={totalMs} goalMinutes={user.dailyGoalMinutes} onSave={saveGoal} />
-        {notificationsSupported() && <NotifyToggle enabled={notifyOn} onChange={setNotifyOn} />}
-        <FocusSection user={user} onSave={saveFocus} />
       </div>
       <Stats totalMs={totalMs} count={sessions.length + (active ? 1 : 0)} longestMs={longestMs} perSubject={perSubject} />
       <SessionLog sessions={sessions} onRemove={removeSession} />
+
+      <details className="card settings">
+        <summary>
+          <Icon name="sliders" size={17} /> Timer settings
+        </summary>
+        <div className="settings-body">
+          {notificationsSupported() && <NotifyToggle enabled={notifyOn} onChange={setNotifyOn} />}
+          <FocusSection user={user} onSave={saveFocus} />
+        </div>
+      </details>
 
       <details>
         <summary>How the timer works</summary>

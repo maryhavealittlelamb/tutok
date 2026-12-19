@@ -1,3 +1,4 @@
+import Icon from "./Icon.jsx";
 import { useState } from "react";
 import { colorVar, nextColor } from "../colors.js";
 import Swatches from "./Swatches.jsx";
@@ -69,10 +70,10 @@ export default function SubjectPicker({ subjects, selectedId, locked, onSelect, 
   return (
     <div className="subjects">
       <div className="subj-head">
-        <span id="subj-label">{locked ? "Studying" : "What are you studying?"}</span>
+        <span id="subj-label">{locked ? "Subject" : "What are you studying?"}</span>
         {!locked && subjects.length > 0 && (
-          <button className="link" type="button" onClick={toggleEdit}>
-            {editMode ? "Done" : "Edit"}
+          <button className="chipbtn" type="button" onClick={toggleEdit}>
+            <Icon name={editMode ? "check" : "pencil"} size={14} /> {editMode ? "Done" : "Edit"}
           </button>
         )}
       </div>
@@ -126,7 +127,7 @@ export default function SubjectPicker({ subjects, selectedId, locked, onSelect, 
         ))}
         {!locked && subjects.length > 0 && (
           <button type="button" className="chip add" onClick={() => setAdding((v) => !v)}>
-            + Add subject
+            <Icon name="plus" size={14} /> Add subject
           </button>
         )}
       </div>

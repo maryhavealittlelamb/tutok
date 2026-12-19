@@ -1,3 +1,4 @@
+import Icon from "./Icon.jsx";
 import { useCallback, useEffect, useState } from "react";
 import { api } from "../api.js";
 import { useLeaderboard } from "../hooks.js";
@@ -79,7 +80,9 @@ export default function FriendsPage() {
             spellCheck="false"
             maxLength={50}
           />
-          <button type="submit">Send request</button>
+          <button type="submit">
+            <Icon name="plus" size={16} /> Send request
+          </button>
         </form>
         {notice && <p className="ok" role="status">{notice}</p>}
         {error && <p className="error" role="alert">{error}</p>}
@@ -94,10 +97,10 @@ export default function FriendsPage() {
                 <span className="t">{p.username}</span>
                 <span className="row-actions">
                   <button type="button" className="small primary" onClick={() => run(() => api.post(`/friends/requests/${p.requestId}/accept`))}>
-                    Accept
+                    <Icon name="check" size={15} /> Accept
                   </button>
-                  <button type="button" className="link" onClick={() => run(() => api.del(`/friends/requests/${p.requestId}`))}>
-                    Decline
+                  <button type="button" className="chipbtn" onClick={() => run(() => api.del(`/friends/requests/${p.requestId}`))}>
+                    <Icon name="x" size={14} /> Decline
                   </button>
                 </span>
               </li>
@@ -113,8 +116,8 @@ export default function FriendsPage() {
             {outgoing.map((p) => (
               <li key={p.requestId}>
                 <span className="t">{p.username}</span>
-                <button type="button" className="link" onClick={() => run(() => api.del(`/friends/requests/${p.requestId}`))}>
-                  Cancel
+                <button type="button" className="chipbtn" onClick={() => run(() => api.del(`/friends/requests/${p.requestId}`))}>
+                  <Icon name="x" size={14} /> Cancel
                 </button>
               </li>
             ))}
@@ -132,7 +135,7 @@ export default function FriendsPage() {
               <li key={p.id}>
                 <span className="t">{p.username}</span>
                 <ConfirmButton ariaLabel={`Remove ${p.username}`} confirmText="Tap again to remove" onConfirm={() => run(() => api.del(`/friends/${p.id}`))}>
-                  Remove
+                  <Icon name="trash" size={14} /> Remove
                 </ConfirmButton>
               </li>
             ))}

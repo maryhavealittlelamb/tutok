@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 // A button that asks for a second tap before doing something you can't undo.
 // (Browsers block confirm() inside embedded pages, and a second tap is friendlier anyway.)
-export default function ConfirmButton({ children, confirmText = "Tap again to confirm", onConfirm, className = "link", ariaLabel }) {
+export default function ConfirmButton({ children, confirmText = "Tap again to confirm", onConfirm, className = "chipbtn", ariaLabel }) {
   const [armed, setArmed] = useState(false);
 
   useEffect(() => {
