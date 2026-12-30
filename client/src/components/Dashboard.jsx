@@ -7,6 +7,7 @@ import { notificationsSupported, notifyGoalReached, readNotifyPref } from "../no
 import FocusSection from "./FocusSection.jsx";
 import GoalSection from "./GoalSection.jsx";
 import TodayTasks from "./TodayTasks.jsx";
+import PlantCard from "./PlantCard.jsx";
 import Icon from "./Icon.jsx";
 import NotifyToggle from "./NotifyToggle.jsx";
 import SessionLog from "./SessionLog.jsx";
@@ -310,6 +311,7 @@ export default function Dashboard({ user, onUserChange, onLogout }) {
       </section>
 
       <TodayTasks subjects={subjects} canPick={!active} onPick={setSelectedId} />
+      <PlantCard user={user} onUserChange={onUserChange} refreshKey={`${sessions.length}:${active}`} />
 
       <div className="goal-block card">
         <GoalSection totalMs={totalMs} goalMinutes={user.dailyGoalMinutes} onSave={saveGoal} />
