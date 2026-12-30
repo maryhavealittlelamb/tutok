@@ -1,0 +1,12 @@
+/* Gentle sway for a healthy plant. Switched off for people who prefer less motion. */
+.plant-art { display: block; max-width: 100%; height: auto; overflow: visible; }
+.plant-art .plant-sway { transform-origin: 60px 100px; transform-box: view-box; }
+.plant-art.thriving .plant-sway { animation: plant-sway 5s ease-in-out infinite; }
+.plant-art.dead { filter: saturate(0.5); }
+@keyframes plant-sway {
+  0%, 100% { transform: rotate(-1.2deg); }
+  50% { transform: rotate(1.2deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .plant-art.thriving .plant-sway { animation: none; }
+}
