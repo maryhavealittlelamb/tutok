@@ -173,3 +173,14 @@ create table if not exists feedback_votes (
   primary key (feedback_id, user_id)
 );
 create index if not exists feedback_created on feedback (created_at desc);
+
+-- v0.13: the study plant. Each person has at most one living plant. When it is replaced, ended_at is set.
+create table if not exists plants (
+  id serial primary key,
+  user_id integer not null references users(id) on delete cascade,
+  kind text not null default 'flower' check (kind in ('flower', 'bonsai', 'cactus', 'sunflower', 'fern')),
+  name text not null default 'Sprout' check (char_length(name) between 1 and 30),
+  planted_at timestamptz not null default now(),
+  ended_at timestamptz
+);
+create unique index if not exists plants_one_current on plants (user_id) where ended_at is null;

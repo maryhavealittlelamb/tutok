@@ -19,6 +19,7 @@ import { statsRouter } from "./routes/stats.js";
 import { createMailer } from "./lib/mailer.js";
 import { createPush } from "./lib/push.js";
 import { pushRouter } from "./routes/push.js";
+import { plantRouter } from "./routes/plant.js";
 
 // Builds the Express app. The pool and config are passed in so tests can use their own.
 export function createApp({ pool, config, mailer = createMailer(config), push = createPush(config) }) {
@@ -53,6 +54,7 @@ export function createApp({ pool, config, mailer = createMailer(config), push = 
   app.use("/api/groups", auth, groupsRouter(ctx));
   app.use("/api/notifications", auth, notificationsRouter(ctx));
   app.use("/api/feedback", auth, feedbackRouter(ctx));
+  app.use("/api/plant", auth, plantRouter(ctx));
   app.use("/api/tasks", auth, tasksRouter(ctx));
   app.use("/api/stats", auth, statsRouter(ctx));
   app.use("/api/push", auth, pushRouter(ctx));
